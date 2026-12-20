@@ -104,6 +104,9 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .tag .ic{width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.66rem}
 .tag em{font-style:normal;opacity:.85;font-weight:500}
 .pan.used .tag{background:var(--coral)}
+.tag.two{display:grid;grid-template:"i n" "i p"/auto auto;column-gap:.3rem;line-height:1.15;border-radius:.8rem}
+.tag.two .ic{grid-area:i}
+.tag.two em{grid-area:p}
 /* bottles */
 .bot{position:absolute;left:calc(var(--x)*1rem);top:4.4rem;width:5.6rem;height:16rem;z-index:7}
 .bot:hover .sp{transform:translateY(-6px) rotate(-3deg)}
@@ -388,7 +391,7 @@ document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
 /* ---------- data ---------- */
 const ING=[
   {k:'rice',n:'Sushi rice',p:30,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
-  {k:'salmon',n:'Salmon',p:12,e:'🍣',tr:[51,149,511,638],pl:[48,185,490,647],pro:1},
+  {k:'salmon',n:'Grilled salmon',p:12,e:'🍣',unit:50,max:5,pileW:34,trImg:{src:'assets/salmon-pan.webp',w:900,h:524,sc:1.12},plImg:{src:'assets/salmon-piece.webp',w:640,h:301},pro:1},
   {k:'tuna',n:'Tuna',p:12,e:'🐟',tr:[542,146,1009,632],pl:[564,187,1006,641],pro:1},
   {k:'avocado',n:'Avocado',p:4,e:'🥑',tr:[1043,150,1535,629],pl:[1075,197,1501,656]},
   {k:'edamame',n:'Edamame',p:3,e:'🫛',tr:[1536,149,1998,631],pl:[1548,193,1982,646]},
@@ -410,11 +413,17 @@ const ingBy=k=>ING.find(i=>i.k===k), sauceBy=k=>SAUCE.find(s=>s.k===k), sideBy=k
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=v=>Math.round(v)+' SAR';
 const DELIVERY=15;
-const spr=(s,b,cls='')=>`<div class="sp ${cls}" data-s="${s}" data-b="${b.join(',')}"><i></i></div>`;
+const spr=(s,b,cls='')=>typeof s==='object'
+  ?`<div class="sp ${cls}" data-src="${s.src}" data-b="0,0,${s.w},${s.h}" data-iw="${s.w}" data-ih="${s.h}" data-sc="${s.sc||1}"><i></i></div>`
+  :`<div class="sp ${cls}" data-s="${s}" data-b="${b.join(',')}"><i></i></div>`;
+/* an ingredient can use its own image file instead of a cell of the shared sheet */
+const panSpr=g=>g.trImg?spr(g.trImg):spr('tr',g.tr);
+const bowlSpr=g=>g.plImg?spr(g.plImg):spr('pl',g.pl);
+const tagPrice=g=>g.k==='rice'?money(g.p):g.unit?`+${money(g.p)} / ${g.unit} g`:'+'+money(g.p);
 
 /* ---------- build builder DOM ---------- */
 let idx=0;
-$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${spr('tr',g.tr)}<div class="tag"><span class="ic">${g.e}</span>${g.n} <em>${g.k==='rice'?money(g.p):'+'+money(g.p)}</em></div></div>`).join('');
+$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${panSpr(g)}<div class="tag${g.unit?' two':''}"><span class="ic">${g.e}</span>${g.n} <em>${tagPrice(g)}</em></div></div>`).join('');
 $('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="--x:${s.x};--mx:${s.mx};--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>${money(0)}</em></div></div>`).join('');
 $('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k="${s.k}" style="--y:${s.t};--mx:${s.mx};--i:${13+SIDES.indexOf(s)}">${spr('sd',s.b)}<div class="tag">${s.n} <em>${money(s.p)}</em></div></div>`).join('');
 
@@ -422,9 +431,10 @@ $('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k=
 function fit(sp){
   const b=sp.dataset.b.split(',').map(Number),W=sp.clientWidth,Hh=sp.clientHeight;
   if(!W||!Hh)return;
-  const bw=b[2]-b[0],bh=b[3]-b[1],k=Math.min(W/bw,Hh/bh),i=sp.firstElementChild;
+  const iw=+sp.dataset.iw||2048,ih=+sp.dataset.ih||1360,url=sp.dataset.src||IMG[sp.dataset.s];
+  const bw=b[2]-b[0],bh=b[3]-b[1],k=Math.min(W/bw,Hh/bh)*(+sp.dataset.sc||1),i=sp.firstElementChild;
   Object.assign(i.style,{width:bw*k+'px',height:bh*k+'px',marginLeft:(W-bw*k)/2+'px',marginTop:(Hh-bh*k)/2+'px',
-    backgroundImage:`url("${IMG[sp.dataset.s]}")`,backgroundSize:`${2048*k}px ${1360*k}px`,backgroundPosition:`${-b[0]*k}px ${-b[1]*k}px`});
+    backgroundImage:`url("${url}")`,backgroundSize:`${iw*k}px ${ih*k}px`,backgroundPosition:`${-b[0]*k}px ${-b[1]*k}px`});
   sp.k=k;
 }
 const fitIn=root=>root.querySelectorAll('.sp').forEach(fit);
@@ -494,7 +504,7 @@ function render(){
   bowl.classList.toggle('hasRice',st.rice);
   // piles
   const sorted=[...st.piles].sort((a,b)=>a.y-b.y);
-  $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%">${spr('pl',ingBy(p.k).pl)}</div>`).join('');
+  $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
   fitIn($('#piles'));newPile=null;
   drawSauce();
   // garnish
@@ -531,7 +541,14 @@ let printT=[];
 function showReceipt(){
   rcptOn=true;
   printT.forEach(clearTimeout);printT=[];
-  const lines=[['Sushi rice',money(ingBy('rice').p)],...st.piles.map(p=>[ingBy(p.k).n,money(ingBy(p.k).p)])];
+  const lines=[['Sushi rice',money(ingBy('rice').p)]],done={};
+  st.piles.forEach(p=>{
+    const g=ingBy(p.k);
+    if(!g.unit)return lines.push([g.n,money(g.p)]);
+    if(done[p.k])return;done[p.k]=1;
+    const c=st.piles.filter(q=>q.k===p.k).length;
+    lines.push([`${g.n} ${c*g.unit} g`,money(c*g.p)]);
+  });
   [...new Set(st.strokes.map(s=>s.k))].forEach(k=>lines.push([sauceBy(k).n,'ON US']));
   if(st.side)lines.push([sideBy(st.side).n,money(sideBy(st.side).p)]);
   const rl=$('#rl'),rt=$('#rtot');rl.innerHTML='';rt.dataset.v=0;rt.textContent=money(0);
@@ -565,7 +582,7 @@ function pick(t){
   else{w=srcIm.offsetWidth;h=srcIm.offsetHeight;sheet='bt';box=sauceBy(k).b;left=-w/2;top=0;origin='50% 0';t.classList.add('gone')}
   const wrap=document.createElement('div');
   wrap.className='hw';
-  wrap.innerHTML=spr(sheet,box);
+  wrap.innerHTML=kind==='ing'?bowlSpr(ingBy(k)):spr(sheet,box);
   Object.assign(wrap.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px',transformOrigin:origin,transform:`rotate(${rot}deg)`});
   $('#held').appendChild(wrap);fit(wrap.firstElementChild);
   H0={kind,k,t,wrap,w,h,left,top,rot,sx:P.x,sy:P.y,press:true,dragged:false,pour:false,theta:0,tgt:-130};
@@ -604,6 +621,8 @@ function drop(){
       return toast('Sushi rice added.');
     }
     if(!st.rice){returnHeld();return toast('Start with sushi rice!')}
+    const g=ingBy(h.k),have=st.piles.filter(q=>q.k===h.k).length;
+    if(g.max&&have>=g.max){returnHeld();return toast(`Max ${g.max*g.unit} g of ${g.n.toLowerCase()}.`)}
     if(st.piles.length>=8)return returnHeld();
     let[nx,ny]=bowlNorm(x,y),u=(nx-RX)/RRX,v=(ny-RY)/RRY;
     const clamp=()=>{const r=Math.hypot(u,v);if(r>.62){u*=.62/r;v*=.62/r}};
@@ -618,8 +637,9 @@ function drop(){
     }
     vanishHeld();save();
     const p={id:pid++,k:h.k,x:RX+u*RRX,y:RY+v*RRY};
+    if(g.unit)p.r=Math.round(Math.random()*60-30);
     st.piles.push(p);newPile=p.id;render();
-    return toast(ingBy(h.k).n+' added.');
+    return toast(g.unit?`${g.n} ${(have+1)*g.unit} g.`:g.n+' added.');
   }
   if(h.kind==='side'){
     if(!overComp(x,y)){returnHeld();return toast('Drop it in the side spot!')}
@@ -651,7 +671,7 @@ function endPour(){
 function removePile(id){
   const p=st.piles.find(q=>q.id==id);if(!p)return;
   const el=$(`.pile[data-id="${id}"] .sp>i`),r=rectOf(el),pan=rectOf($(`.pan[data-k="${p.k}"] .sp>i`));
-  const w=document.createElement('div');w.className='hw';w.innerHTML=spr('pl',ingBy(p.k).pl);
+  const w=document.createElement('div');w.className='hw';w.innerHTML=bowlSpr(ingBy(p.k));
   Object.assign(w.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
   $('#fly').appendChild(w);fit(w.firstElementChild);
   w.animate([{transform:'none',opacity:1},{transform:`translate(${pan.left+pan.width/2-r.left-r.width/2}px,${pan.top+pan.height/2-r.top-r.height/2}px) scale(.6)`,opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>w.remove();
