@@ -67,13 +67,21 @@ button{font-family:inherit;border:0;background:none;color:inherit;padding:0}
 #s3{right:2.4rem;top:50.4rem;color:var(--coral);font-size:2.4rem;rotate:-6deg;opacity:.85}
 
 /* intro */
-#bxc{position:absolute;left:32.5rem;top:16.4rem;width:38rem;height:30rem;transition:transform .5s var(--spring),opacity .4s;z-index:5}
-#bxc .sp{transition:transform .35s var(--spring)}
-#bxc:hover .sp{transform:translateY(-.5rem) rotate(-1deg)}
+/* closed tray (with clear lid + FitLine sticker) sits exactly over the open tray */
+#bxc{position:absolute;left:29.243rem;top:26.85rem;width:40.51rem;height:19.94rem;transition:transform .5s var(--spring),opacity .4s;z-index:9}
+#bxcIn{position:absolute;inset:0;transition:transform .35s var(--spring)}
+#bxc:hover #bxcIn{transform:translateY(-.5rem) rotate(-1deg)}
+#lidSticker{position:absolute;left:49.5%;top:30%;width:29%;aspect-ratio:1;translate:-50% -50%;transform:scaleY(.6);container-type:inline-size}
+#lidSticker .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 55%,#f1f3f1 100%);box-shadow:0 2px 3px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;overflow:hidden}
+#lidSticker .disc::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.55) 0 18%,transparent 34%,transparent 70%,rgba(255,255,255,.25) 82%,transparent 90%);pointer-events:none}
+#lidSticker img{width:74%;display:block}
+#lidSticker span{font:600 7.2cqw/1 Fredoka,sans-serif;color:#1f2a37;letter-spacing:.02em}
+#bowl.b{transform:none;transition:opacity .15s}
+body.open #bowl.b{transition-delay:.12s}
 #copy{position:absolute;left:7rem;top:17rem;width:23rem;transition:transform .5s,opacity .4s;z-index:5}
 #copy h1{margin:0 0 1rem;font:400 3.6rem/1 "Lilita One";color:var(--teal)}
 #copy p{margin:0;font-size:1.05rem;line-height:1.45;font-weight:500}
-#openBtn{position:absolute;left:50%;top:46rem;translate:-50% 0;background:var(--teal);color:#fff;font-weight:600;font-size:1.2rem;padding:.9rem 2rem;border-radius:3rem;box-shadow:0 .4rem 1rem rgba(13,106,110,.4);transition:transform .3s var(--spring),opacity .4s;z-index:5}
+#openBtn{position:absolute;left:50%;top:48.6rem;translate:-50% 0;background:var(--teal);color:#fff;font-weight:600;font-size:1.2rem;padding:.9rem 2rem;border-radius:3rem;box-shadow:0 .4rem 1rem rgba(13,106,110,.4);transition:transform .3s var(--spring),opacity .4s;z-index:5}
 #openBtn:hover{transform:translateY(-.2rem)}
 body.open #bxc{transform:translateY(-3rem) rotate(-4deg);opacity:0;pointer-events:none}
 body.open #copy{transform:translateX(-6rem);opacity:0;pointer-events:none}
@@ -92,7 +100,10 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
     <h1>Good things come in bowls.</h1>
     <p>A little rice, a lot of fresh. Build your bowl, sauce it up and grab a side.</p>
   </div>
-  <div id="bxc"><div class="sp" data-s="bxc" data-b="247,136,1901,1261"><i></i></div></div>
+  <div id="bxc"><div id="bxcIn">
+    <div class="sp" data-src="assets/tray-closed.webp" data-b="0,0,1400,689" data-iw="1400" data-ih="689"><i></i></div>
+    <div id="lidSticker"><div class="disc"><img src="assets/fitline-logo.png" alt="FitLine"><span>For Healthy Food</span></div></div>
+  </div></div>
   <button id="openBtn">Open for something fresh ↗</button>
 
 <style>
@@ -285,7 +296,7 @@ html{font-size:calc(min(100vw,56.25vh)/50);font-size:calc(min(100vw,56.25dvh)/50
 .fresh{left:10.6rem;top:5.3rem;font-size:1.5rem}
 #s1,#s3{display:none}
 #s2{left:2.4rem;top:13.4rem;font-size:2.2rem}
-#bxc{left:6rem;top:19rem;width:38rem;height:30rem}
+#bxc{left:1.279rem;top:27.871rem;width:34.94rem;height:17.195rem}
 #copy{left:4rem;top:52rem;width:42rem;text-align:center}
 #copy h1{font-size:3.4rem}
 #copy p{font-size:1.45rem}
@@ -383,8 +394,7 @@ const IMG={
   pl:H('hf_20261114_042538_7987a8aa-885b-4db2-a664-50e7ee9fb13f.png',1500),
   bw:H('hf_20261114_042538_efc215bc-128e-481e-a1e2-3d026dd6ab81.png',1500),
   bt:H('hf_20261114_042538_a703fa03-9bb4-49d9-be23-1bde093c65c4.png',1500),
-  sd:H('hf_20261114_042538_c8c2be5c-8263-42df-b8b8-08a5f89d3532.png',1500),
-  bxc:H('hf_20261114_042539_7e258e75-50d8-422c-8395-8506fa6fa210.png',1500)
+  sd:H('hf_20261114_042538_c8c2be5c-8263-42df-b8b8-08a5f89d3532.png',1500)
 };
 Object.values(IMG).forEach(u=>{const im=new Image();im.src=u});
 document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
