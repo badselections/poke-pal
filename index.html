@@ -396,8 +396,8 @@ document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
 const ING=[
   {k:'rice',n:'Sushi rice',p:10,unit:50,max:3,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
   {k:'salmon',n:'Grilled salmon',p:12,e:'🍣',unit:50,max:5,pileW:34,trImg:{src:'assets/salmon-pan.webp',w:760,h:665},plImg:{src:'assets/salmon-piece.webp',w:640,h:301},pro:1},
-  {k:'biryani',n:'Biryani chicken',p:12,e:'🍗',unit:100,max:3,trImg:{src:'assets/biryani-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/biryani-portion.webp',w:640,h:633},pro:1},
-  {k:'masala',n:'Chicken masala',p:12,e:'🍛',unit:100,max:3,trImg:{src:'assets/masala-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/masala-portion.webp',w:640,h:636},pro:1},
+  {k:'biryani',n:'Biryani chicken',p:12,e:'🍗',unit:100,max:3,pileW:64,trImg:{src:'assets/biryani-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/biryani-portion.webp',w:640,h:633},pro:1},
+  {k:'masala',n:'Chicken masala',p:12,e:'🍛',unit:100,max:3,pileW:64,trImg:{src:'assets/masala-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/masala-portion.webp',w:640,h:636},pro:1},
   {k:'edamame',n:'Edamame',p:3,e:'🫛',tr:[1536,149,1998,631],pl:[1548,193,1982,646]},
   {k:'cucumber',n:'Cucumber',p:3,e:'🥒',tr:[33,687,508,1203],pl:[45,740,497,1214]},
   {k:'mango',n:'Mango',p:4,e:'🥭',tr:[535,689,1009,1201],pl:[557,744,992,1214]},
@@ -597,7 +597,7 @@ function pick(t){
   if(kind==='sauce'&&!st.rice){toast('Start with sushi rice!');return}
   const src=t.querySelector('.sp'),srcIm=src.firstElementChild;
   let w,h,sheet,box,left,top,origin='50% 50%',rot=0;
-  if(kind==='ing'){w=h=G.ref*.38;sheet='pl';box=ingBy(k).pl;left=-w/2;top=-h/2+h*.12;rot=-8}
+  if(kind==='ing'){w=h=G.ref*.38*((ingBy(k).pileW||42)/42);sheet='pl';box=ingBy(k).pl;left=-w/2;top=-h/2+h*.12;rot=-8}
   else if(kind==='side'){w=src.clientWidth*.8;h=src.clientHeight*.8;sheet='sd';box=sideBy(k).b;left=-w/2;top=-h/2+h*.18}
   else{w=srcIm.offsetWidth;h=srcIm.offsetHeight;sheet='bt';box=sauceBy(k).b;left=-w/2;top=0;origin='50% 0';t.classList.add('gone')}
   const wrap=document.createElement('div');
