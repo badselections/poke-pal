@@ -395,7 +395,7 @@ document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
 
 /* ---------- data ---------- */
 const ING=[
-  {k:'rice',n:'Sushi rice',p:30,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
+  {k:'rice',n:'Sushi rice',p:10,unit:50,max:3,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
   {k:'salmon',n:'Grilled salmon',p:12,e:'🍣',unit:50,max:5,pileW:34,trImg:{src:'assets/salmon-pan.webp',w:760,h:665},plImg:{src:'assets/salmon-piece.webp',w:640,h:301},pro:1},
   {k:'biryani',n:'Biryani chicken',p:12,e:'🍗',unit:100,max:3,trImg:{src:'assets/biryani-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/biryani-portion.webp',w:640,h:633},pro:1},
   {k:'masala',n:'Chicken masala',p:12,e:'🍛',unit:100,max:3,trImg:{src:'assets/masala-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/masala-portion.webp',w:640,h:636},pro:1},
@@ -424,7 +424,7 @@ const spr=(s,b,cls='')=>typeof s==='object'
 /* an ingredient can use its own image file instead of a cell of the shared sheet */
 const panSpr=g=>g.trImg?spr(g.trImg):spr('tr',g.tr);
 const bowlSpr=g=>g.plImg?spr(g.plImg):spr('pl',g.pl);
-const tagPrice=g=>g.k==='rice'?money(g.p):g.unit?`+${money(g.p)} / ${g.unit} g`:'+'+money(g.p);
+const tagPrice=g=>g.k==='rice'?`${money(g.p)} / ${g.unit} g`:g.unit?`+${money(g.p)} / ${g.unit} g`:'+'+money(g.p);
 
 /* ---------- build builder DOM ---------- */
 let idx=0;
@@ -456,14 +456,14 @@ function layout(){
 }
 
 /* ---------- state ---------- */
-const fresh=()=>({rice:false,piles:[],strokes:[],side:null,topped:false,receipt:false,garnish:[]});
+const fresh=()=>({rice:0,piles:[],strokes:[],side:null,topped:false,receipt:false,garnish:[]});
 let st=fresh(), hist=[], mode='pick', pid=1, newPile=null, newSide=false, newGarn=false;
 const save=()=>{hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()};
 function undo(){
   if(H0||!hist.length)return;
   st=JSON.parse(hist.pop());newPile=null;newSide=false;newGarn=false;render();
 }
-const total=()=>(st.rice?ingBy('rice').p:0)+st.piles.reduce((a,p)=>a+ingBy(p.k).p,0)+(st.side?sideBy(st.side).p:0)+(st.receipt&&mode==='del'?DELIVERY:0);
+const total=()=>(st.rice||0)*ingBy('rice').p+st.piles.reduce((a,p)=>a+ingBy(p.k).p,0)+(st.side?sideBy(st.side).p:0)+(st.receipt&&mode==='del'?DELIVERY:0);
 
 /* ---------- toast ---------- */
 let tt;
@@ -501,7 +501,7 @@ function drawSauce(){
 let shownSide=null, rcptOn=false;
 function render(){
   const bowl=$('#bowl');
-  bowl.classList.toggle('hasRice',st.rice);
+  bowl.classList.toggle('hasRice',!!st.rice);
   // piles
   const sorted=[...st.piles].sort((a,b)=>a.y-b.y);
   $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW*S}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
@@ -522,10 +522,10 @@ function render(){
   newSide=false;
   $$('.side').forEach(e=>e.classList.toggle('dim',e.dataset.k===st.side));
   // tags
-  $$('.pan').forEach(e=>e.classList.toggle('used',e.dataset.k==='rice'?st.rice:st.piles.some(p=>p.k===e.dataset.k)));
+  $$('.pan').forEach(e=>e.classList.toggle('used',e.dataset.k==='rice'?!!st.rice:st.piles.some(p=>p.k===e.dataset.k)));
   $$('.bot').forEach(e=>e.classList.toggle('used',st.strokes.some(s=>s.k===e.dataset.k)));
   // steps
-  const done=[st.rice,st.piles.some(p=>ingBy(p.k).pro),st.piles.some(p=>!ingBy(p.k).pro),st.strokes.length>0];
+  const done=[!!st.rice,st.piles.some(p=>ingBy(p.k).pro),st.piles.some(p=>!ingBy(p.k).pro),st.strokes.length>0];
   const cur=done.indexOf(false);
   $$('.st').forEach((e,i)=>{e.classList.toggle('done',done[i]);e.classList.toggle('cur',i===cur);e.querySelector('.n').textContent=done[i]?'✓':i+1});
   count($('#tot'),total());
@@ -541,7 +541,7 @@ let printT=[];
 function showReceipt(){
   rcptOn=true;
   printT.forEach(clearTimeout);printT=[];
-  const lines=[['Sushi rice',money(ingBy('rice').p)]],done={};
+  const lines=[[`Sushi rice ${st.rice*ingBy('rice').unit} g`,money(st.rice*ingBy('rice').p)]],done={};
   st.piles.forEach(p=>{
     const g=ingBy(p.k);
     if(!g.unit)return lines.push([g.n,money(g.p)]);
@@ -615,10 +615,11 @@ function drop(){
   if(h.kind==='ing'){
     if(!overBowl(x,y))return returnHeld();
     if(h.k==='rice'){
-      if(st.rice)return returnHeld();
-      vanishHeld();save();st.rice=true;render();
+      const R=ingBy('rice');
+      if(st.rice>=R.max){returnHeld();return toast(`Max ${R.max*R.unit} g of sushi rice.`)}
+      vanishHeld();save();st.rice=(st.rice||0)+1;render();
       const b=$('#bowlIn');b.classList.remove('squash');void b.offsetWidth;b.classList.add('squash');
-      return toast('Sushi rice added.');
+      return toast(`Sushi rice ${st.rice*ingBy('rice').unit} g.`);
     }
     if(!st.rice){returnHeld();return toast('Start with sushi rice!')}
     const g=ingBy(h.k),have=st.piles.filter(q=>q.k===h.k).length;
