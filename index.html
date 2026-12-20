@@ -179,7 +179,7 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .st .n{width:1.6rem;height:1.6rem;border-radius:50%;border:.13rem solid var(--teal);color:var(--teal);display:grid;place-items:center;font-size:.8rem;font-weight:700;transition:.3s}
 .st.cur{background:var(--teal-l)}
 .st.done .n{background:var(--teal);color:#fff}
-#tot{font:700 1.15rem "Courier Prime";min-width:5.5rem;text-align:right}
+#tot{font:700 1.15rem "Courier Prime";min-width:6.5rem;text-align:right}
 #top{background:var(--coral);color:#fff;font-weight:600;font-size:.95rem;padding:.6rem 1.2rem;border-radius:2rem;transition:.25s}
 #top:disabled{background:var(--coral-l);color:#fff;opacity:.9}
 #top:not(:disabled):hover{background:var(--coral-d);transform:translateY(-2px)}
@@ -192,7 +192,7 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
     <div class="st" data-s="1"><span class="n">2</span>Add proteins</div>
     <div class="st" data-s="2"><span class="n">3</span>Pick toppings</div>
     <div class="st" data-s="3"><span class="n">4</span>Select sauce</div>
-    <span id="tot">$0.00</span>
+    <span id="tot">0 SAR</span>
     <button id="top" disabled>Top it off ↗</button>
     <button id="undo">↺ Undo</button>
   </div>
@@ -224,10 +224,10 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
     <hr>
     <div id="rl"></div>
     <hr>
-    <div class="tt"><span>TOTAL</span><b id="rtot">$0.00</b></div>
+    <div class="tt"><span>TOTAL</span><b id="rtot">0 SAR</b></div>
     <div class="rad">
       <label><input type="radio" name="mode" value="pick" checked> Pick up</label>
-      <label><input type="radio" name="mode" value="del"> Delivery +$4</label>
+      <label><input type="radio" name="mode" value="del"> Delivery +15 SAR</label>
     </div>
     <button id="chk">Checkout ↗</button>
     <button id="back">← Back to building</button>
@@ -327,7 +327,7 @@ body.open #copy{transform:translateY(3rem)}
       <label>Your name<input id="nm" autocomplete="name"></label>
       <label>Phone<input id="ph" inputmode="tel" autocomplete="tel"></label>
       <label><span id="locL">Pick up at</span><select id="loc"></select></label>
-      <div class="ct"><span>Total</span><b id="ctot">$0.00</b></div>
+      <div class="ct"><span>Total</span><b id="ctot">0 SAR</b></div>
       <button class="go" type="submit">Place my order ↗</button>
     </div>
     <div id="f2" hidden>
@@ -387,14 +387,14 @@ document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
 
 /* ---------- data ---------- */
 const ING=[
-  {k:'rice',n:'Sushi rice',p:8,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
-  {k:'salmon',n:'Salmon',p:3,e:'🍣',tr:[51,149,511,638],pl:[48,185,490,647],pro:1},
-  {k:'tuna',n:'Tuna',p:3,e:'🐟',tr:[542,146,1009,632],pl:[564,187,1006,641],pro:1},
-  {k:'avocado',n:'Avocado',p:1,e:'🥑',tr:[1043,150,1535,629],pl:[1075,197,1501,656]},
-  {k:'edamame',n:'Edamame',p:.75,e:'🫛',tr:[1536,149,1998,631],pl:[1548,193,1982,646]},
-  {k:'cucumber',n:'Cucumber',p:.75,e:'🥒',tr:[33,687,508,1203],pl:[45,740,497,1214]},
-  {k:'mango',n:'Mango',p:1,e:'🥭',tr:[535,689,1009,1201],pl:[557,744,992,1214]},
-  {k:'seaweed',n:'Seaweed salad',p:.75,e:'🌿',tr:[1044,687,1519,1198],pl:[1057,740,1501,1217]}
+  {k:'rice',n:'Sushi rice',p:30,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
+  {k:'salmon',n:'Salmon',p:12,e:'🍣',tr:[51,149,511,638],pl:[48,185,490,647],pro:1},
+  {k:'tuna',n:'Tuna',p:12,e:'🐟',tr:[542,146,1009,632],pl:[564,187,1006,641],pro:1},
+  {k:'avocado',n:'Avocado',p:4,e:'🥑',tr:[1043,150,1535,629],pl:[1075,197,1501,656]},
+  {k:'edamame',n:'Edamame',p:3,e:'🫛',tr:[1536,149,1998,631],pl:[1548,193,1982,646]},
+  {k:'cucumber',n:'Cucumber',p:3,e:'🥒',tr:[33,687,508,1203],pl:[45,740,497,1214]},
+  {k:'mango',n:'Mango',p:4,e:'🥭',tr:[535,689,1009,1201],pl:[557,744,992,1214]},
+  {k:'seaweed',n:'Seaweed salad',p:3,e:'🌿',tr:[1044,687,1519,1198],pl:[1057,740,1501,1217]}
 ];
 const SAUCE=[
   {k:'shoyu',n:'Shoyu',c:'#3a1c0e',b:[302,104,691,1222],x:31,mx:24.5},
@@ -402,19 +402,20 @@ const SAUCE=[
   {k:'ponzu',n:'Ponzu',c:'#e9dcae',b:[1354,107,1746,1218],x:45,mx:40.5}
 ];
 const SIDES=[
-  {k:'miso',n:'Miso soup',p:2.5,b:[26,323,619,1033],t:8.2,mx:3},
-  {k:'gyoza',n:'Gyoza',p:4,b:[628,447,1458,1037],t:21.8,mx:18.5},
-  {k:'crackers',n:'Prawn crackers',p:3.5,b:[1457,304,2036,1048],t:35.4,mx:34}
+  {k:'miso',n:'Miso soup',p:9,b:[26,323,619,1033],t:8.2,mx:3},
+  {k:'gyoza',n:'Gyoza',p:15,b:[628,447,1458,1037],t:21.8,mx:18.5},
+  {k:'crackers',n:'Prawn crackers',p:13,b:[1457,304,2036,1048],t:35.4,mx:34}
 ];
 const ingBy=k=>ING.find(i=>i.k===k), sauceBy=k=>SAUCE.find(s=>s.k===k), sideBy=k=>SIDES.find(s=>s.k===k);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const money=v=>'$'+v.toFixed(2);
+const money=v=>Math.round(v)+' SAR';
+const DELIVERY=15;
 const spr=(s,b,cls='')=>`<div class="sp ${cls}" data-s="${s}" data-b="${b.join(',')}"><i></i></div>`;
 
 /* ---------- build builder DOM ---------- */
 let idx=0;
-$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${spr('tr',g.tr)}<div class="tag"><span class="ic">${g.e}</span>${g.n} <em>${g.k==='rice'?'$8.00':'+'+money(g.p)}</em></div></div>`).join('');
-$('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="--x:${s.x};--mx:${s.mx};--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>$0.00</em></div></div>`).join('');
+$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${spr('tr',g.tr)}<div class="tag"><span class="ic">${g.e}</span>${g.n} <em>${g.k==='rice'?money(g.p):'+'+money(g.p)}</em></div></div>`).join('');
+$('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="--x:${s.x};--mx:${s.mx};--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>${money(0)}</em></div></div>`).join('');
 $('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k="${s.k}" style="--y:${s.t};--mx:${s.mx};--i:${13+SIDES.indexOf(s)}">${spr('sd',s.b)}<div class="tag">${s.n} <em>${money(s.p)}</em></div></div>`).join('');
 
 /* ---------- sprite fitting (contain-fit, never clip) ---------- */
@@ -454,7 +455,7 @@ function undo(){
   if(H0||!hist.length)return;
   st=JSON.parse(hist.pop());newPile=null;newSide=false;newGarn=false;render();
 }
-const total=()=>(st.rice?8:0)+st.piles.reduce((a,p)=>a+ingBy(p.k).p,0)+(st.side?sideBy(st.side).p:0)+(st.receipt&&mode==='del'?4:0);
+const total=()=>(st.rice?ingBy('rice').p:0)+st.piles.reduce((a,p)=>a+ingBy(p.k).p,0)+(st.side?sideBy(st.side).p:0)+(st.receipt&&mode==='del'?DELIVERY:0);
 
 /* ---------- toast ---------- */
 let tt;
@@ -530,10 +531,10 @@ let printT=[];
 function showReceipt(){
   rcptOn=true;
   printT.forEach(clearTimeout);printT=[];
-  const lines=[['Sushi rice','$8.00'],...st.piles.map(p=>[ingBy(p.k).n,money(ingBy(p.k).p)])];
+  const lines=[['Sushi rice',money(ingBy('rice').p)],...st.piles.map(p=>[ingBy(p.k).n,money(ingBy(p.k).p)])];
   [...new Set(st.strokes.map(s=>s.k))].forEach(k=>lines.push([sauceBy(k).n,'ON US']));
   if(st.side)lines.push([sideBy(st.side).n,money(sideBy(st.side).p)]);
-  const rl=$('#rl'),rt=$('#rtot');rl.innerHTML='';rt.dataset.v=0;rt.textContent='$0.00';
+  const rl=$('#rl'),rt=$('#rtot');rl.innerHTML='';rt.dataset.v=0;rt.textContent=money(0);
   $('#rcpt').classList.add('on');
   lines.forEach((l,i)=>printT.push(setTimeout(()=>{const d=document.createElement('div');d.innerHTML=`<span></span><span></span>`;d.children[0].textContent=l[0];d.children[1].textContent=l[1];rl.appendChild(d)},300+110*i)));
   printT.push(setTimeout(()=>count(rt,total()),300+110*lines.length));
