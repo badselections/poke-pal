@@ -130,7 +130,6 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #bowl .sp{transition:opacity .45s}
 #bowl .rice{opacity:0}
 #bowl.hasRice .rice{opacity:1}
-#bowl.hasRice .empty{opacity:0}
 #bowlIn{position:absolute;inset:0;transform-origin:50% 90%}
 #bowlIn.squash{animation:squash .5s var(--spring)}
 @keyframes squash{30%{transform:scale(1.06,.93)}60%{transform:scale(.98,1.03)}}
@@ -497,11 +496,32 @@ function drawSauce(){
   x.restore();
 }
 
+/* ---------- rice fill level ----------
+   50 g covers about half of the tray, 100 g about two thirds (room left for the other ingredients),
+   150 g fills it. The rice layer is masked with a soft, uneven edge so it reads like a scoop of rice. */
+const RICE_EDGE=[0,.50,.67,1]; // right edge of the rice, as a fraction of the tray image width
+function riceMaskSVG(f,seed){
+  let r=seed*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  const X=f*100,pts=[];
+  for(let y=-4;y<=104;y+=4)pts.push(`${(X+1.4*Math.sin(y*.45+seed)+.9*Math.sin(y*1.3+seed*2)+ (rnd()-.5)*1.2).toFixed(2)},${y}`);
+  let dots='';for(let i=0;i<22;i++)dots+=`<ellipse cx='${(X+.6+rnd()*2.6).toFixed(2)}' cy='${(6+rnd()*88).toFixed(2)}' rx='${(.35+rnd()*.4).toFixed(2)}' ry='${(.8+rnd()*.9).toFixed(2)}'/>`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><filter id='b'><feGaussianBlur stdDeviation='.45'/></filter><g filter='url(#b)' fill='#000'><path d='M-2,-4 L${pts.join(' L')} L-2,104 Z'/>${dots}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function setRiceFill(n){
+  const el=$('#bowl .rice'),f=RICE_EDGE[Math.min(n,3)];
+  const m=f>=1||!n?'none':riceMaskSVG(f,n);
+  el.style.webkitMaskImage=m;el.style.maskImage=m;
+  el.style.webkitMaskSize=el.style.maskSize='100% 100%';
+  el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';
+}
+
 /* ---------- render ---------- */
 let shownSide=null, rcptOn=false;
 function render(){
   const bowl=$('#bowl');
   bowl.classList.toggle('hasRice',!!st.rice);
+  setRiceFill(st.rice||0);
   // piles
   const sorted=[...st.piles].sort((a,b)=>a.y-b.y);
   $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW*S}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
