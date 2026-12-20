@@ -67,15 +67,10 @@ button{font-family:inherit;border:0;background:none;color:inherit;padding:0}
 #s3{right:2.4rem;top:50.4rem;color:var(--coral);font-size:2.4rem;rotate:-6deg;opacity:.85}
 
 /* intro */
-/* closed tray (with clear lid + FitLine sticker) sits exactly over the open tray */
+/* closed tray (clear lid printed with the FitLine logo) sits exactly over the open tray */
 #bxc{position:absolute;left:29.243rem;top:26.85rem;width:40.51rem;height:19.94rem;transition:transform .5s var(--spring),opacity .4s;z-index:9}
 #bxcIn{position:absolute;inset:0;transition:transform .35s var(--spring)}
 #bxc:hover #bxcIn{transform:translateY(-.5rem) rotate(-1deg)}
-#lidSticker{position:absolute;left:49.5%;top:30%;width:29%;aspect-ratio:1;translate:-50% -50%;transform:scaleY(.6);container-type:inline-size}
-#lidSticker .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 55%,#f1f3f1 100%);box-shadow:0 2px 3px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;overflow:hidden}
-#lidSticker .disc::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.55) 0 18%,transparent 34%,transparent 70%,rgba(255,255,255,.25) 82%,transparent 90%);pointer-events:none}
-#lidSticker img{width:74%;display:block}
-#lidSticker span{font:600 7.2cqw/1 Fredoka,sans-serif;color:#1f2a37;letter-spacing:.02em}
 #bowl.b{transform:none;transition:opacity .15s}
 body.open #bowl.b{transition-delay:.12s}
 #copy{position:absolute;left:7rem;top:17rem;width:23rem;transition:transform .5s,opacity .4s;z-index:5}
@@ -102,7 +97,6 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
   </div>
   <div id="bxc"><div id="bxcIn">
     <div class="sp" data-src="assets/tray-closed.webp" data-b="0,0,1400,689" data-iw="1400" data-ih="689"><i></i></div>
-    <div id="lidSticker"><div class="disc"><img src="assets/fitline-logo.png" alt="FitLine"><span>For Healthy Food</span></div></div>
   </div></div>
   <button id="openBtn">Open for something fresh ↗</button>
 
