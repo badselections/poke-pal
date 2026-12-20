@@ -290,7 +290,7 @@ html{font-size:calc(min(100vw,56.25vh)/50);font-size:calc(min(100vw,56.25dvh)/50
 .fresh{left:10.6rem;top:5.3rem;font-size:1.5rem}
 #s1,#s3{display:none}
 #s2{left:2.4rem;top:13.4rem;font-size:2.2rem}
-#bxc{left:1.279rem;top:27.871rem;width:34.94rem;height:17.195rem}
+#bxc{left:7.529rem;top:27.871rem;width:34.94rem;height:17.195rem}
 #copy{left:4rem;top:52rem;width:42rem;text-align:center}
 #copy h1{font-size:3.4rem}
 #copy p{font-size:1.45rem}
@@ -307,7 +307,9 @@ body.open #copy{transform:translateY(3rem)}
 .bot .tag em{display:none}
 .side{left:calc(var(--mx)*1rem);top:75.8rem;width:13rem;height:7.8rem}
 .side .tag{bottom:-.6rem}
-#bowl{left:1.5rem;top:28rem;width:34.5rem;height:16.95rem}
+/* intro: tray centered; after opening it slides left to make room for the side spot */
+#bowl{left:7.75rem;top:28rem;width:34.5rem;height:16.95rem}
+body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier(.5,0,.2,1) .6s}
 #comp{left:36.8rem;top:29rem;width:12rem;height:12.5rem}
 #menuCard b{font-size:1.9rem}
 #menuCard span{font-size:1rem}
