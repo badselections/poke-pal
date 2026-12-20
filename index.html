@@ -120,8 +120,10 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .side.dim .sp{opacity:.35}
 .side .tag{bottom:.2rem}
 /* box + bowl */
-#bxo{position:absolute;left:29.5rem;top:22.4rem;width:42rem;height:28rem;z-index:5}
+/* bagasse tray in the middle of the counter; side spot next to it */
 #bowl,#comp{position:absolute;z-index:8}
+#bowl{left:29.5rem;top:27rem;width:40rem;height:19.66rem}
+#comp{left:70.2rem;top:29.5rem;width:11.5rem;height:13rem}
 #bowl .sp{transition:opacity .45s}
 #bowl .rice{opacity:0}
 #bowl.hasRice .rice{opacity:1}
@@ -133,17 +135,17 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #piles,#sauce,#garn{position:absolute;inset:0}
 #sauce{pointer-events:none;width:100%;height:100%}
 #garn{pointer-events:none}
-.pile{position:absolute;width:42%;aspect-ratio:1;translate:-50% -50%}
+.pile{position:absolute;width:16.8%;aspect-ratio:1;translate:-50% -50%}
 .pile .sp>i{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 .pile.drop .sp{animation:drop .55s var(--spring)}
 @keyframes drop{0%{transform:translateY(-40%) scale(1.25);opacity:.4}55%{transform:scale(1.08,.9);opacity:1}100%{transform:none}}
 .g{position:absolute;translate:-50% -50%;rotate:var(--r)}
-.g.s{width:1.2%;aspect-ratio:1/1.9;border-radius:50%;background:#f7eed6;box-shadow:0 1px 1px rgba(0,0,0,.35)}
-.g.n{width:3.4%;aspect-ratio:3.4/1;border-radius:1px;background:#121912;box-shadow:0 1px 1px rgba(0,0,0,.4)}
-.g.c{width:1.9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dff4ae 0 32%,#4d9a2e 36%);box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.g.s{width:.5%;aspect-ratio:1/1.9;border-radius:50%;background:#f7eed6;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.g.n{width:1.4%;aspect-ratio:3.4/1;border-radius:1px;background:#121912;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.g.c{width:.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dff4ae 0 32%,#4d9a2e 36%);box-shadow:0 1px 1px rgba(0,0,0,.3)}
 .g.fall{animation:fall .7s cubic-bezier(.3,.6,.4,1) backwards;animation-delay:var(--d)}
 @keyframes fall{0%{transform:translateY(var(--fy)) rotate(180deg);opacity:0}25%{opacity:1}80%{transform:translateY(3%) }100%{transform:none}}
-#comp{border-radius:.6rem;transition:box-shadow .25s}
+#comp{border-radius:.8rem;transition:box-shadow .25s}
 #comp.glow{box-shadow:inset 0 0 0 .18rem var(--coral),0 0 1rem rgba(242,118,106,.6)}
 #menuCard{position:absolute;left:12%;right:12%;top:22%;bottom:22%;background:var(--cream);border-radius:.4rem;rotate:-2deg;display:grid;place-content:center;text-align:center;font-family:"Caveat Brush";color:var(--coral);box-shadow:0 .25rem .5rem rgba(0,0,0,.2);transition:transform .6s,opacity .5s}
 #menuCard b{font-weight:400;font-size:2rem;line-height:1}
@@ -157,10 +159,9 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
   <!-- builder: pans, bottles, box, sides (rendered by script) -->
   <div id="pans"></div>
   <div id="bots"></div>
-  <div id="bxo" class="b" style="--i:12"><div class="sp" data-s="bxo" data-b="259,141,1879,1216"><i></i></div></div>
   <div id="bowl" class="b" style="--i:12"><div id="bowlIn">
-    <div class="sp empty" data-s="bw" data-b="168,245,930,1140"><i></i></div>
-    <div class="sp rice" data-s="bw" data-b="1110,247,1866,1143"><i></i></div>
+    <div class="sp empty" data-src="assets/tray-empty.webp" data-b="0,0,1400,688" data-iw="1400" data-ih="688"><i></i></div>
+    <div class="sp rice" data-src="assets/tray-rice.webp" data-b="0,0,1400,688" data-iw="1400" data-ih="688"><i></i></div>
     <div id="piles"></div>
     <canvas id="sauce"></canvas>
     <div id="garn"></div>
@@ -301,7 +302,8 @@ body.open #copy{transform:translateY(3rem)}
 .bot .tag em{display:none}
 .side{left:calc(var(--mx)*1rem);top:75.8rem;width:13rem;height:7.8rem}
 .side .tag{bottom:-.6rem}
-#bxo{left:3rem;top:21.8rem;width:44rem;height:29.3rem}
+#bowl{left:1.5rem;top:28rem;width:34.5rem;height:16.95rem}
+#comp{left:36.8rem;top:29rem;width:12rem;height:12.5rem}
 #menuCard b{font-size:1.9rem}
 #menuCard span{font-size:1rem}
 #bar{top:85rem;gap:.8rem;padding:.55rem .7rem}
@@ -382,7 +384,6 @@ const IMG={
   bw:H('hf_20261114_042538_efc215bc-128e-481e-a1e2-3d026dd6ab81.png',1500),
   bt:H('hf_20261114_042538_a703fa03-9bb4-49d9-be23-1bde093c65c4.png',1500),
   sd:H('hf_20261114_042538_c8c2be5c-8263-42df-b8b8-08a5f89d3532.png',1500),
-  bxo:H('hf_20261114_042538_bdab28e0-83c2-48fc-8f65-12d376fddcaf.png',1500),
   bxc:H('hf_20261114_042539_7e258e75-50d8-422c-8395-8506fa6fa210.png',1500)
 };
 Object.values(IMG).forEach(u=>{const im=new Image();im.src=u});
@@ -439,21 +440,14 @@ function fit(sp){
 }
 const fitIn=root=>root.querySelectorAll('.sp').forEach(fit);
 
-/* ---------- layout: bowl + right compartment inside the open box ---------- */
-const G={};
+/* ---------- layout ---------- */
+const G={}, S=.4; // S: size of toppings relative to the tray (they were sized for a smaller bowl)
 function layout(){
-  const box=$('#bxo .sp'),bo=$('#bxo');
-  fit(box);
-  const k=box.k, im=box.firstElementChild;
-  const bx=bo.offsetLeft+parseFloat(im.style.marginLeft), by=bo.offsetTop+parseFloat(im.style.marginTop);
-  const X=sx=>bx+(sx-259)*k, Y=sy=>by+(sy-141)*k;
-  const ch=(968-223)*k, cw=(1249-330)*k, bh=ch*.98, bw=bh*762/895;
-  Object.assign($('#bowl').style,{left:X(330)+(cw-bw)/2+'px',top:Y(223)+(ch-bh)/2+'px',width:bw+'px',height:bh+'px'});
-  Object.assign($('#comp').style,{left:X(1274)+'px',top:Y(337)+'px',width:(1757-1274)*k+'px',height:(866-337)*k+'px'});
-  G.bw=bw;G.bh=bh;
+  const b=$('#bowl');
+  G.bw=b.clientWidth;G.bh=b.clientHeight;G.ref=G.bw*S;
   fitIn(document);
   const c=$('#sauce'),d=Math.min(devicePixelRatio||1,2);
-  c.width=Math.round(bw*d);c.height=Math.round(bh*d);
+  c.width=Math.round(G.bw*d);c.height=Math.round(G.bh*d);
   drawSauce();
 }
 
@@ -480,13 +474,15 @@ function count(el,to){
 }
 
 /* ---------- sauce canvas ---------- */
-const RX=.5,RY=.375,RRX=.43,RRY=.31;
+/* rice surface inside the tray: a rounded rectangle (superellipse), as fractions of the tray box */
+const RX=.5,RY=.45,RRX=.40,RRY=.28;
+const n4=(u,v)=>Math.sqrt(Math.sqrt(u**4+v**4));
 function drawSauce(){
   const c=$('#sauce'),x=c.getContext('2d'),W=c.width,Hh=c.height;
   x.clearRect(0,0,W,Hh);x.save();
-  x.beginPath();x.ellipse(RX*W,RY*Hh,RRX*W,RRY*Hh,0,0,Math.PI*2);x.clip();
+  x.beginPath();x.roundRect?x.roundRect((RX-RRX)*W,(RY-RRY)*Hh,2*RRX*W,2*RRY*Hh,RRY*Hh*.8):x.ellipse(RX*W,RY*Hh,RRX*W,RRY*Hh,0,0,Math.PI*2);x.clip();
   x.lineCap='round';x.lineJoin='round';
-  const lw=W*.042;
+  const lw=W*.042*S;
   for(const s of st.strokes){
     if(s.pts.length<2)continue;
     const path=(ox,oy)=>{x.beginPath();s.pts.forEach(([px,py],i)=>i?x.lineTo(px*W+ox,py*Hh+oy):x.moveTo(px*W+ox,py*Hh+oy))};
@@ -504,7 +500,7 @@ function render(){
   bowl.classList.toggle('hasRice',st.rice);
   // piles
   const sorted=[...st.piles].sort((a,b)=>a.y-b.y);
-  $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
+  $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW*S}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
   fitIn($('#piles'));newPile=null;
   drawSauce();
   // garnish
@@ -565,7 +561,7 @@ const AIM=()=>H0&&H0.kind==='sauce'&&P.touch?{x:P.x,y:P.y-TOUCH_LIFT}:{x:P.x,y:P
 const rectOf=el=>el.getBoundingClientRect();
 const inRect=(r,x,y,pad=0)=>x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
 const bowlNorm=(x,y)=>{const r=rectOf($('#bowl'));return[(x-r.left)/r.width,(y-r.top)/r.height]};
-const inRice=(x,y)=>{const[nx,ny]=bowlNorm(x,y);return((nx-RX)/RRX)**2+((ny-RY)/RRY)**2<=1};
+const inRice=(x,y)=>{const[nx,ny]=bowlNorm(x,y);return n4((nx-RX)/RRX,(ny-RY)/RRY)<=1};
 const overBowl=(x,y)=>inRect(rectOf($('#bowl')),x,y);
 const overComp=(x,y)=>inRect(rectOf($('#comp')),x,y,10);
 
@@ -577,7 +573,7 @@ function pick(t){
   if(kind==='sauce'&&!st.rice){toast('Start with sushi rice!');return}
   const src=t.querySelector('.sp'),srcIm=src.firstElementChild;
   let w,h,sheet,box,left,top,origin='50% 50%',rot=0;
-  if(kind==='ing'){w=h=G.bw*.38;sheet='pl';box=ingBy(k).pl;left=-w/2;top=-h/2+h*.12;rot=-8}
+  if(kind==='ing'){w=h=G.ref*.38;sheet='pl';box=ingBy(k).pl;left=-w/2;top=-h/2+h*.12;rot=-8}
   else if(kind==='side'){w=src.clientWidth*.8;h=src.clientHeight*.8;sheet='sd';box=sideBy(k).b;left=-w/2;top=-h/2+h*.18}
   else{w=srcIm.offsetWidth;h=srcIm.offsetHeight;sheet='bt';box=sauceBy(k).b;left=-w/2;top=0;origin='50% 0';t.classList.add('gone')}
   const wrap=document.createElement('div');
@@ -625,7 +621,7 @@ function drop(){
     if(g.max&&have>=g.max){returnHeld();return toast(`Max ${g.max*g.unit} g of ${g.n.toLowerCase()}.`)}
     if(st.piles.length>=8)return returnHeld();
     let[nx,ny]=bowlNorm(x,y),u=(nx-RX)/RRX,v=(ny-RY)/RRY;
-    const clamp=()=>{const r=Math.hypot(u,v);if(r>.62){u*=.62/r;v*=.62/r}};
+    const clamp=()=>{const r=n4(u,v);if(r>.78){u*=.78/r;v*=.78/r}};
     clamp();
     for(let it=0;it<40;it++){
       let moved=false;
@@ -764,8 +760,8 @@ $('#undo').addEventListener('click',undo);
 $('#top').addEventListener('click',()=>{
   if($('#top').disabled)return;
   save();st.topped=true;
-  const T=[['s',50],['n',20],['c',20]],g=[];
-  T.forEach(([t,n])=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.92;g.push({t,x:+(RX+Math.cos(a)*r*RRX).toFixed(4),y:+(RY+Math.sin(a)*r*RRY).toFixed(4),r:Math.round(Math.random()*360),d:Math.round(Math.random()*600)})}});
+  const T=[['s',120],['n',45],['c',45]],g=[];
+  T.forEach(([t,n])=>{for(let i=0;i<n;i++){let u,v;do{u=Math.random()*2-1;v=Math.random()*2-1}while(n4(u,v)>.94);g.push({t,x:+(RX+u*RRX).toFixed(4),y:+(RY+v*RRY).toFixed(4),r:Math.round(Math.random()*360),d:Math.round(Math.random()*600)})}});
   st.garnish=g;newGarn=true;render();
   toast('One very good bowl.');
   setTimeout(()=>{if(st.topped&&!st.receipt){st.receipt=true;render()}},650);
