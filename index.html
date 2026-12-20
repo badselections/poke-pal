@@ -260,6 +260,7 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #held,#fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none}
 .hw{position:absolute}
 .hw .sp>i{filter:drop-shadow(0 22px 18px rgba(0,0,0,.4))}
+#aim{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.3);z-index:61;pointer-events:none;opacity:0;transition:opacity .2s}
 #glove{position:fixed;left:0;top:0;width:58px;height:62px;z-index:70;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));will-change:transform}
 #glove svg{position:absolute;inset:0;display:none}
 #glove[data-s=open] .open,#glove[data-s=point] .point,#glove[data-s=grab] .grab{display:block}
@@ -340,6 +341,7 @@ body.open #copy{transform:translateY(3rem)}
 </div>
 
 <div id="held"></div>
+<div id="aim"></div>
 <div id="fly"></div>
 <div id="glove" data-s="open">
   <svg class="open" viewBox="0 0 58 62">
@@ -541,6 +543,9 @@ function showReceipt(){
 
 /* ---------- geometry helpers ---------- */
 const P={x:-200,y:-200,down:false};
+/* on touch, a held bottle pours ~2 finger-widths above the finger so the sauce stays visible */
+const TOUCH_LIFT=72;
+const AIM=()=>H0&&H0.kind==='sauce'&&P.touch?{x:P.x,y:P.y-TOUCH_LIFT}:{x:P.x,y:P.y};
 const rectOf=el=>el.getBoundingClientRect();
 const inRect=(r,x,y,pad=0)=>x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
 const bowlNorm=(x,y)=>{const r=rectOf($('#bowl'));return[(x-r.left)/r.width,(y-r.top)/r.height]};
@@ -567,8 +572,8 @@ function pick(t){
   H0={kind,k,t,wrap,w,h,left,top,rot,sx:P.x,sy:P.y,press:true,dragged:false,pour:false,theta:0,tgt:-130};
 }
 function detach(){
-  const h=H0,w=h.wrap;H0=null;
-  w.style.left=P.x+h.left+'px';w.style.top=P.y+h.top+'px';
+  const a=AIM(),h=H0,w=h.wrap;H0=null;
+  w.style.left=a.x+h.left+'px';w.style.top=a.y+h.top+'px';
   $('#fly').appendChild(w);
   $('#bowl').classList.remove('glow');$('#comp').classList.remove('glow');
   return h;
@@ -631,9 +636,10 @@ function startPour(){
 }
 function pourMove(){
   const h=H0;
-  if(!h.pour&&P.down&&inRice(P.x,P.y))startPour();
+  const a=AIM();
+  if(!h.pour&&P.down&&inRice(a.x,a.y))startPour();
   if(!h.pour)return;
-  const[nx,ny]=bowlNorm(P.x,P.y),pts=h.stroke.pts,l=pts[pts.length-1];
+  const[nx,ny]=bowlNorm(a.x,a.y),pts=h.stroke.pts,l=pts[pts.length-1];
   if(!l||Math.hypot(nx-l[0],ny-l[1])>.006){pts.push([+nx.toFixed(4),+ny.toFixed(4)]);drawSauce()}
 }
 function endPour(){
@@ -660,7 +666,7 @@ addEventListener('pointerdown',e=>{
   P.x=e.clientX;P.y=e.clientY;P.down=true;P.touch=e.pointerType==='touch';
   if(!$('#how').contains(e.target)&&!$('#pop').contains(e.target))$('#pop').classList.remove('on');
   if(H0){
-    if(H0.kind==='sauce'){if(inRice(P.x,P.y))startPour();else H0.cancel=true}
+    if(H0.kind==='sauce'){const a=AIM();if(inRice(a.x,a.y))startPour();else H0.cancel=true}
     else H0.pendingDrop=true;
     e.preventDefault();return;
   }
@@ -705,6 +711,7 @@ const HOT={open:[29,22],point:[25.5,2],grab:[29,30]};
 let gloveTarget=null;
 const POINTY='button,a,input,select,label,.pan,.bot,.side,.pile,#bxc,#how';
 function loop(){
+  const a=AIM(),aim=$('#aim');
   let s='open',gx=P.x,gy=P.y;
   if(H0){
     s='grab';
@@ -712,14 +719,17 @@ function loop(){
       H0.theta+=(H0.tgt-H0.theta)*.22;
       const th=H0.theta*Math.PI/180,hh=H0.h*.5;
       H0.wrap.style.transform=`rotate(${H0.theta}deg)`;
-      gx=P.x-hh*Math.sin(th);gy=P.y+hh*Math.cos(th);
+      gx=a.x-hh*Math.sin(th);gy=a.y+hh*Math.cos(th);
     }
   }else if(gloveTarget&&gloveTarget.closest&&gloveTarget.closest(POINTY))s='point';
   if(glove.dataset.s!==s)glove.dataset.s=s;
   const[hx,hy]=HOT[s];
   glove.style.transform=`translate(${gx-hx}px,${gy-hy}px)`;
   glove.style.opacity=P.touch&&!P.down&&!H0?0:1;
-  $('#held').style.transform=`translate(${P.x}px,${P.y}px)`;
+  $('#held').style.transform=`translate(${a.x}px,${a.y}px)`;
+  const showAim=!!(H0&&H0.kind==='sauce'&&P.touch);
+  aim.style.opacity=showAim?1:0;
+  if(showAim){aim.style.background=sauceBy(H0.k).c;aim.style.transform=`translate(${a.x}px,${a.y}px)`}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
