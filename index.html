@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
-:root{--coral:#f2766a;--coral-d:#e05d50;--coral-l:#ffe2dc;--teal:#0d6a6e;--teal-d:#0a5155;--teal-l:#d5efec;--cream:#fff8f0;--ink:#0f3b3e;--spring:cubic-bezier(.34,1.56,.64,1)}
+:root{--hw:50rem;--hh:28.125rem;--coral:#f2766a;--coral-d:#e05d50;--coral-l:#ffe2dc;--teal:#0d6a6e;--teal-d:#0a5155;--teal-l:#d5efec;--cream:#fff8f0;--ink:#0f3b3e;--spring:cubic-bezier(.34,1.56,.64,1)}
 /* 1rem = 1u = 1% of the contained 16:9 scene */
 html{font-size:calc(min(100vw,177.78vh)/100);font-size:calc(min(100vw,177.78dvh)/100)}
 *{box-sizing:border-box}
@@ -20,13 +20,13 @@ button{font-family:inherit;border:0;background:none;color:inherit;padding:0}
 
 #counter{position:fixed;inset:-2%;background:#b7bcbe center/cover no-repeat}
 #counter::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.28) 100%)}
-#scene{position:fixed;left:50%;top:50%;translate:-50% -50%;width:100rem;height:56.25rem}
+#scene{position:fixed;left:50%;top:50%;translate:-50% -50%;width:calc(var(--hw)*2);height:calc(var(--hh)*2)}
 
 .sp{position:absolute;inset:0}
 .sp>i{display:block;background-repeat:no-repeat;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
 
 /* header band */
-#band{position:fixed;left:0;right:0;top:calc(50% - 28.125rem);height:3.1rem;background:var(--coral);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 calc(50vw - 50rem + 2.2rem)}
+#band{position:fixed;left:0;right:0;top:calc(50% - var(--hh));height:3.1rem;background:var(--coral);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 calc(50vw - var(--hw) + 2.2rem)}
 #band::after{content:"";position:absolute;left:0;right:0;top:100%;height:.7rem;background:radial-gradient(circle at 50% 0,var(--coral) .69rem,transparent .71rem) 0 0/1.4rem .7rem repeat-x}
 #band nav{display:flex;gap:2.2rem}
 #band a{position:relative;color:var(--teal-d);font-weight:600;font-size:.95rem;text-decoration:none}
@@ -34,7 +34,7 @@ button{font-family:inherit;border:0;background:none;color:inherit;padding:0}
 #band a:hover::after{transform:scaleX(1)}
 #how{display:flex;align-items:center;gap:.5rem;color:var(--teal-d);font-weight:600;font-size:.95rem}
 #how .q{width:1.6rem;height:1.6rem;border:.14rem solid var(--teal-d);border-radius:50%;display:grid;place-items:center;font-weight:700}
-#pop{position:absolute;right:calc(50vw - 50rem + 2.2rem);top:4.2rem;width:19rem;background:var(--cream);border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:0 1rem 2rem rgba(0,0,0,.25);font-size:.9rem;transform-origin:90% 0;transform:scale(.8);opacity:0;pointer-events:none;transition:.3s var(--spring)}
+#pop{position:absolute;right:calc(50vw - var(--hw) + 2.2rem);top:4.2rem;width:19rem;background:var(--cream);border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:0 1rem 2rem rgba(0,0,0,.25);font-size:.9rem;transform-origin:90% 0;transform:scale(.8);opacity:0;pointer-events:none;transition:.3s var(--spring)}
 #pop.on{transform:none;opacity:1;pointer-events:auto}
 #pop h4{margin:0 0 .6rem;font:1.2rem "Lilita One";color:var(--teal)}
 #pop ol{margin:0;padding:0;list-style:none;counter-reset:s}
@@ -97,7 +97,7 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 
 <style>
 /* pans */
-.pan{position:absolute;width:9.2rem;height:9.4rem;z-index:6}
+.pan{position:absolute;left:calc(var(--x)*1rem);top:calc(var(--y)*1rem);width:9.2rem;height:9.4rem;z-index:6}
 .pan .sp,.bot .sp,.side .sp{transition:transform .3s var(--spring)}
 .pan:hover .sp{transform:translateY(-5px) scale(1.03)}
 .tag{position:absolute;left:50%;bottom:-.3rem;translate:-50% 0;display:flex;align-items:center;gap:.3rem;white-space:nowrap;background:var(--teal);color:#fff;font-weight:600;font-size:.72rem;padding:.16rem .55rem .16rem .16rem;border-radius:2rem;box-shadow:0 .15rem .35rem rgba(0,0,0,.3);transition:background .3s}
@@ -105,14 +105,14 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .tag em{font-style:normal;opacity:.85;font-weight:500}
 .pan.used .tag{background:var(--coral)}
 /* bottles */
-.bot{position:absolute;top:4.4rem;width:5.6rem;height:16rem;z-index:7}
+.bot{position:absolute;left:calc(var(--x)*1rem);top:4.4rem;width:5.6rem;height:16rem;z-index:7}
 .bot:hover .sp{transform:translateY(-6px) rotate(-3deg)}
 .bot.gone .sp{opacity:0}
 .bot .tag{bottom:-1.6rem;background:var(--cream);color:var(--ink);padding:.16rem .55rem}
 .bot .tag .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--coral)}
 .bot.used .tag{background:var(--teal);color:#fff}
 /* sides */
-.side{position:absolute;left:83.5rem;width:11rem;height:12.4rem;z-index:6;transition:opacity .4s}
+.side{position:absolute;left:83.5rem;top:calc(var(--y)*1rem);width:11rem;height:12.4rem;z-index:6;transition:opacity .4s}
 .side:hover .sp{transform:translateY(-5px)}
 .side.dim .sp{opacity:.35}
 .side .tag{bottom:.2rem}
@@ -266,6 +266,59 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #glove path,#glove rect,#glove ellipse{fill:#f2766a;stroke:#a8392f;stroke-width:2.2;stroke-linejoin:round}
 #glove .cf{fill:#e05d50}
 #glove .ln{fill:none}
+
+/* ===== phone portrait: tall 9:16 scene ===== */
+@media (max-aspect-ratio:1/1){
+:root{--hw:25rem;--hh:44.445rem}
+html{font-size:calc(min(100vw,56.25vh)/50);font-size:calc(min(100vw,56.25dvh)/50)}
+#band nav a:not(:first-child){display:none}
+#band a,#how{font-size:1.3rem}
+#how .q{width:2.1rem;height:2.1rem}
+#pop{width:32rem;font-size:1.35rem;top:4.4rem;padding:1.6rem}
+#pop h4{font-size:1.8rem}
+#pop li::before{width:2.1rem;height:2.1rem;font-size:1.1rem}
+.logo{left:2rem;top:4.6rem;font-size:3.4rem}
+.fresh{left:10.6rem;top:5.3rem;font-size:1.5rem}
+#s1,#s3{display:none}
+#s2{left:2.4rem;top:13.4rem;font-size:2.2rem}
+#bxc{left:6rem;top:19rem;width:38rem;height:30rem}
+#copy{left:4rem;top:52rem;width:42rem;text-align:center}
+#copy h1{font-size:3.4rem}
+#copy p{font-size:1.45rem}
+body.open #copy{transform:translateY(3rem)}
+#openBtn{top:68rem;font-size:1.6rem;padding:1.1rem 2.4rem;white-space:nowrap}
+.pan{left:calc(var(--mx)*1rem);top:calc(var(--my)*1rem);width:11.2rem;height:10.6rem}
+.tag{font-size:1rem;gap:.35rem;padding:.25rem .7rem .25rem .25rem}
+.tag .ic{width:1.7rem;height:1.7rem;font-size:1rem}
+.pan .tag{display:grid;grid-template:"i n" "i p"/auto auto;column-gap:.4rem;line-height:1.1;border-radius:1rem;bottom:-.6rem}
+.pan .tag .ic{grid-area:i}
+.pan .tag em{grid-area:p}
+.bot{left:calc(var(--mx)*1rem);top:4.6rem;width:6.5rem;height:14.5rem}
+.bot .tag{bottom:-2.3rem;font-size:.95rem;padding:.25rem .6rem}
+.bot .tag em{display:none}
+.side{left:calc(var(--mx)*1rem);top:75.8rem;width:13rem;height:7.8rem}
+.side .tag{bottom:-.6rem}
+#bxo{left:3rem;top:21.8rem;width:44rem;height:29.3rem}
+#menuCard b{font-size:1.9rem}
+#menuCard span{font-size:1rem}
+#bar{top:85rem;gap:.8rem;padding:.55rem .7rem}
+.st{font-size:0;padding:0;gap:0}
+.st .n{width:2.6rem;height:2.6rem;font-size:1.2rem;border-width:.18rem}
+.st.cur{background:none}
+.st.cur .n{box-shadow:0 0 0 .35rem var(--teal-l)}
+#tot{font-size:1.7rem;min-width:7.4rem}
+#top{font-size:1.4rem;padding:.8rem 1.3rem}
+#undo{font-size:1.3rem;padding-right:.5rem}
+#toast{top:79.4rem;font-size:1.4rem;padding:.7rem 1.6rem}
+#rcpt{left:5rem;top:20rem;width:40rem;font-size:1.35rem;padding:2rem 2.2rem 3rem;transform:translateY(75rem)}
+#rcpt h3{font-size:2.8rem}
+#rcpt .sub{font-size:1rem}
+#rcpt .tt b{font-size:2.2rem}
+#rcpt .rad{font-size:1.3rem;gap:1.8rem}
+#rcpt input{width:1.4rem;height:1.4rem}
+#chk{font-size:1.6rem;padding:1rem}
+#back{font-size:1.3rem}
+}
 </style>
 <div id="ov">
   <form class="card" id="cform">
@@ -344,14 +397,14 @@ const ING=[
   {k:'seaweed',n:'Seaweed salad',p:.75,e:'🌿',tr:[1044,687,1519,1198],pl:[1057,740,1501,1217]}
 ];
 const SAUCE=[
-  {k:'shoyu',n:'Shoyu',c:'#3a1c0e',b:[302,104,691,1222],x:31},
-  {k:'mayo',n:'Spicy mayo',c:'#ee8a3a',b:[826,102,1222,1221],x:38},
-  {k:'ponzu',n:'Ponzu',c:'#e9dcae',b:[1354,107,1746,1218],x:45}
+  {k:'shoyu',n:'Shoyu',c:'#3a1c0e',b:[302,104,691,1222],x:31,mx:24.5},
+  {k:'mayo',n:'Spicy mayo',c:'#ee8a3a',b:[826,102,1222,1221],x:38,mx:32.5},
+  {k:'ponzu',n:'Ponzu',c:'#e9dcae',b:[1354,107,1746,1218],x:45,mx:40.5}
 ];
 const SIDES=[
-  {k:'miso',n:'Miso soup',p:2.5,b:[26,323,619,1033],t:8.2},
-  {k:'gyoza',n:'Gyoza',p:4,b:[628,447,1458,1037],t:21.8},
-  {k:'crackers',n:'Prawn crackers',p:3.5,b:[1457,304,2036,1048],t:35.4}
+  {k:'miso',n:'Miso soup',p:2.5,b:[26,323,619,1033],t:8.2,mx:3},
+  {k:'gyoza',n:'Gyoza',p:4,b:[628,447,1458,1037],t:21.8,mx:18.5},
+  {k:'crackers',n:'Prawn crackers',p:3.5,b:[1457,304,2036,1048],t:35.4,mx:34}
 ];
 const ingBy=k=>ING.find(i=>i.k===k), sauceBy=k=>SAUCE.find(s=>s.k===k), sideBy=k=>SIDES.find(s=>s.k===k);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -360,9 +413,9 @@ const spr=(s,b,cls='')=>`<div class="sp ${cls}" data-s="${s}" data-b="${b.join('
 
 /* ---------- build builder DOM ---------- */
 let idx=0;
-$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="left:${i%2?12.4:2.4}rem;top:${[11.8,21.4,31,40.6][i>>1]}rem;--i:${idx++}">${spr('tr',g.tr)}<div class="tag"><span class="ic">${g.e}</span>${g.n} <em>${g.k==='rice'?'$8.00':'+'+money(g.p)}</em></div></div>`).join('');
-$('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="left:${s.x}rem;--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>$0.00</em></div></div>`).join('');
-$('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k="${s.k}" style="top:${s.t}rem;--i:${13+SIDES.indexOf(s)}">${spr('sd',s.b)}<div class="tag">${s.n} <em>${money(s.p)}</em></div></div>`).join('');
+$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${spr('tr',g.tr)}<div class="tag"><span class="ic">${g.e}</span>${g.n} <em>${g.k==='rice'?'$8.00':'+'+money(g.p)}</em></div></div>`).join('');
+$('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="--x:${s.x};--mx:${s.mx};--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>$0.00</em></div></div>`).join('');
+$('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k="${s.k}" style="--y:${s.t};--mx:${s.mx};--i:${13+SIDES.indexOf(s)}">${spr('sd',s.b)}<div class="tag">${s.n} <em>${money(s.p)}</em></div></div>`).join('');
 
 /* ---------- sprite fitting (contain-fit, never clip) ---------- */
 function fit(sp){
@@ -378,10 +431,10 @@ const fitIn=root=>root.querySelectorAll('.sp').forEach(fit);
 /* ---------- layout: bowl + right compartment inside the open box ---------- */
 const G={};
 function layout(){
-  const u=$('#scene').clientWidth/100, box=$('#bxo .sp');
+  const box=$('#bxo .sp'),bo=$('#bxo');
   fit(box);
   const k=box.k, im=box.firstElementChild;
-  const bx=29.5*u+parseFloat(im.style.marginLeft), by=22.4*u+parseFloat(im.style.marginTop);
+  const bx=bo.offsetLeft+parseFloat(im.style.marginLeft), by=bo.offsetTop+parseFloat(im.style.marginTop);
   const X=sx=>bx+(sx-259)*k, Y=sy=>by+(sy-141)*k;
   const ch=(968-223)*k, cw=(1249-330)*k, bh=ch*.98, bw=bh*762/895;
   Object.assign($('#bowl').style,{left:X(330)+(cw-bw)/2+'px',top:Y(223)+(ch-bh)/2+'px',width:bw+'px',height:bh+'px'});
@@ -604,7 +657,7 @@ function removePile(id){
 /* ---------- pointer ---------- */
 const isOpen=()=>document.body.classList.contains('open')&&!$('#ov').classList.contains('on');
 addEventListener('pointerdown',e=>{
-  P.x=e.clientX;P.y=e.clientY;P.down=true;
+  P.x=e.clientX;P.y=e.clientY;P.down=true;P.touch=e.pointerType==='touch';
   if(!$('#how').contains(e.target)&&!$('#pop').contains(e.target))$('#pop').classList.remove('on');
   if(H0){
     if(H0.kind==='sauce'){if(inRice(P.x,P.y))startPour();else H0.cancel=true}
@@ -618,7 +671,7 @@ addEventListener('pointerdown',e=>{
   if(t){e.preventDefault();pick(t)}
 });
 addEventListener('pointermove',e=>{
-  P.x=e.clientX;P.y=e.clientY;
+  P.x=e.clientX;P.y=e.clientY;P.touch=e.pointerType==='touch';
   if(H0){
     if(P.down&&Math.hypot(P.x-H0.sx,P.y-H0.sy)>6)H0.dragged=true;
     if(H0.kind==='sauce')pourMove();
@@ -665,6 +718,7 @@ function loop(){
   if(glove.dataset.s!==s)glove.dataset.s=s;
   const[hx,hy]=HOT[s];
   glove.style.transform=`translate(${gx-hx}px,${gy-hy}px)`;
+  glove.style.opacity=P.touch&&!P.down&&!H0?0:1;
   $('#held').style.transform=`translate(${P.x}px,${P.y}px)`;
   requestAnimationFrame(loop);
 }
