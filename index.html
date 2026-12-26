@@ -254,8 +254,14 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .card .ct b{font:700 26px "Courier Prime"}
 .card .go{display:block;width:100%;background:var(--coral);color:#fff;font:600 18px Fredoka;padding:14px;border-radius:30px;transition:.2s}
 .card .go:hover{background:var(--coral-d)}
-.card a.go{box-sizing:border-box;text-decoration:none;background:var(--teal);margin-bottom:10px}
-.card a.go:hover{background:var(--teal-d)}
+#f2 h2{font-size:32px;white-space:nowrap}
+#f2 #f2p{font-size:16px;line-height:1.4;margin:0 0 18px}
+#f2 .go{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;background:#fff;color:var(--teal-d);box-shadow:inset 0 0 0 2px var(--teal)}
+#f2 .go i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 15px Fredoka;background:var(--teal);color:#fff}
+#f2[data-step="1"] #waA,#f2[data-step="2"] #shr{background:var(--teal);color:#fff}
+#f2[data-step="1"] #waA i,#f2[data-step="2"] #shr i{background:#fff;color:var(--teal-d)}
+#f2 .go:disabled{opacity:.55}
+#again{margin-top:8px;padding:8px;font:500 16px Fredoka;color:var(--ink);text-decoration:underline}
 #f2{text-align:center}
 #f2 svg{width:96px;height:96px;margin:6px auto 14px;display:block}
 #f2 circle{fill:var(--teal);transform-origin:center;animation:pop .5s var(--spring)}
@@ -344,9 +350,10 @@ body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier
     <div id="f2" hidden>
       <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M29 49l13 13 26-27"/></svg>
       <h2>Order #<span id="ono"></span></h2>
-      <p>Tap send in WhatsApp to confirm your order.</p>
-      <a class="go" id="waA" target="_blank" rel="noopener">Open WhatsApp ↗</a>
-      <button class="go" type="button" id="again">Build another bowl</button>
+      <p id="f2p">Send your order in WhatsApp, then come back and share the receipt in the same chat.</p>
+      <button class="go" type="button" id="waA"><i>1</i>Send the order</button>
+      <button class="go" type="button" id="shr" disabled><i>2</i>Share the receipt</button>
+      <button type="button" id="again">Build another bowl</button>
     </div>
   </form>
 </div>
@@ -561,9 +568,7 @@ function render(){
 
 /* ---------- receipt ---------- */
 let printT=[];
-function showReceipt(){
-  rcptOn=true;
-  printT.forEach(clearTimeout);printT=[];
+function orderLines(){
   const lines=[[`Sushi rice ${st.rice*ingBy('rice').unit} g`,money(st.rice*ingBy('rice').p)]],done={};
   st.piles.forEach(p=>{
     const g=ingBy(p.k);
@@ -574,6 +579,12 @@ function showReceipt(){
   });
   [...new Set(st.strokes.map(s=>s.k))].forEach(k=>lines.push([sauceBy(k).n,'ON US']));
   if(st.side)lines.push([sideBy(st.side).n,money(sideBy(st.side).p)]);
+  return lines;
+}
+function showReceipt(){
+  rcptOn=true;
+  printT.forEach(clearTimeout);printT=[];
+  const lines=orderLines();
   const rl=$('#rl'),rt=$('#rtot');rl.innerHTML='';rt.dataset.v=0;rt.textContent=money(0);
   $('#rcpt').classList.add('on');
   lines.forEach((l,i)=>printT.push(setTimeout(()=>{const d=document.createElement('div');d.innerHTML=`<span></span><span></span>`;d.children[0].textContent=l[0];d.children[1].textContent=l[1];rl.appendChild(d)},300+110*i)));
@@ -823,14 +834,75 @@ function orderText(no){
     `${mode==='del'?'التوصيل إلى':'الاستلام من'}: ${$('#loc').value}`);
   return L.join('\n');
 }
-function closeOv(){$('#ov').classList.remove('on')}
+/* ---------- receipt image (drawn on a canvas, shared as a file) ---------- */
+let ORD=null,rcptFile=null; // ORD: last placed order, kept so step 2 survives leaving for WhatsApp
+const logoIm=new Image();logoIm.src='assets/fitline-logo.png';
+async function receiptImage(o){
+  await Promise.all([logoIm.decode().catch(()=>{}),...['700 40px "Courier Prime"','400 40px "Courier Prime"','400 40px "Lilita One"'].map(f=>document.fonts.load(f).catch(()=>{}))]);
+  const W=1080,M=60,PX=70,LH=58,rows=o.lines.length+(o.del?1:0);
+  const H=M+70+150+60+50+ 40+3*LH+30 +40+rows*LH+30 +110+ 90+M;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'),L=M+PX,R=W-M-PX,teal='#0d6a6e',ink='#0f3b3e';
+  x.fillStyle='#d5efec';x.fillRect(0,0,W,H);
+  // paper with a scalloped bottom edge
+  const n=24,sw=(W-2*M)/n,by=H-M;
+  x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff8f0';
+  x.beginPath();x.moveTo(M,M);x.lineTo(W-M,M);x.lineTo(W-M,by);
+  for(let i=0;i<n;i++)x.arc(W-M-sw*(i+.5),by,sw*.36,0,Math.PI,true);
+  x.lineTo(M,by);x.closePath();x.fill();x.restore();
+  let y=M+70;
+  if(logoIm.naturalWidth){const h=130,w=h*logoIm.naturalWidth/logoIm.naturalHeight;x.drawImage(logoIm,(W-w)/2,y,w,h)}
+  y+=150;
+  const t=(s,px,py,f,al='left',col=ink)=>{x.font=f;x.textAlign=al;x.fillStyle=col;x.direction='ltr';x.fillText(s,px,py)};
+  const fitT=(s,max)=>{while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';return s};
+  const F='400 36px "Courier Prime",monospace',B='700 36px "Courier Prime",monospace';
+  const rule=()=>{x.strokeStyle='rgba(15,59,62,.35)';x.lineWidth=4;x.setLineDash([12,10]);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.setLineDash([])};
+  y+=46;t('Order #'+o.no,W/2,y,'400 46px "Lilita One",sans-serif','center',teal);
+  y+=50;t(o.date,W/2,y,'400 30px "Courier Prime",monospace','center');
+  y+=34;rule();y+=16;
+  const row=(a,b,f=F)=>{y+=LH;t(a,L,y-10,f);const aw=x.measureText(a).width;x.font=f;t(fitT(b,R-L-aw-30),R,y-10,f,'right')};
+  row('Name',o.name,B);row('Phone',o.phone,B);row(o.del?'Deliver to':'Pick up at',o.loc,B);
+  y+=20;rule();y+=16;
+  o.lines.forEach(l=>row(l[0],l[1]));
+  if(o.del)row('Delivery',money(DELIVERY));
+  y+=20;rule();
+  y+=84;t('TOTAL',L,y,'700 44px "Courier Prime",monospace');t(money(o.total),R,y,'700 60px "Courier Prime",monospace','right',teal);
+  const blob=await new Promise(k=>c.toBlob(k,'image/jpeg',.93));
+  return new File([blob],`FitLine-${o.no}.jpg`,{type:'image/jpeg'});
+}
+const step=n=>$('#f2').dataset.step=n;
+function showPlaced(n){
+  $('#ono').textContent=ORD.no;$('#f1').hidden=true;$('#f2').hidden=false;step(n);
+  rcptFile=null;$('#shr').disabled=true;
+  receiptImage(ORD).then(f=>{rcptFile=f;$('#shr').disabled=false});
+}
+function openWA(){
+  step(2);
+  // phones: same tab, so coming back from WhatsApp lands on this page again
+  if(matchMedia('(pointer:coarse)').matches)location.href=ORD.url;else window.open(ORD.url,'_blank');
+}
+const keepOrd=()=>{try{ORD?sessionStorage.setItem('ord',JSON.stringify(ORD)):sessionStorage.removeItem('ord')}catch(e){}};
+$('#waA').addEventListener('click',openWA);
+$('#shr').addEventListener('click',async()=>{
+  if(!rcptFile)return;
+  const d={files:[rcptFile]};
+  if(navigator.canShare&&navigator.canShare(d)){
+    try{await navigator.share(d);toast('Receipt shared.')}catch(e){if(e.name!=='AbortError')saveImg()}
+  }else saveImg();
+});
+function saveImg(){ // no file sharing here (most computers): save it so it can be attached by hand
+  const a=document.createElement('a');a.href=URL.createObjectURL(rcptFile);a.download=rcptFile.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function closeOv(){$('#ov').classList.remove('on');ORD=null;keepOrd()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 $('#cform').addEventListener('submit',e=>{
   e.preventDefault();
-  const no='PP-'+String(Date.now()).slice(-5),url=`https://wa.me/${WA}?text=${encodeURIComponent(orderText(no))}`;
-  $('#ono').textContent=no;$('#waA').href=url;
-  $('#f1').hidden=true;$('#f2').hidden=false;
-  window.open(url,'_blank'); // if the browser blocks it, the "Open WhatsApp" button does the same
+  const no='PP-'+String(Date.now()).slice(-5);
+  ORD={no,at:Date.now(),url:`https://wa.me/${WA}?text=${encodeURIComponent(orderText(no))}`,lines:orderLines(),total:total(),del:mode==='del',
+    name:$('#nm').value.trim(),phone:$('#ph').value.trim(),loc:$('#loc').value,
+    date:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+  keepOrd();showPlaced(1);openWA();
   const f=$('#f2');f.querySelectorAll('circle,path').forEach(n=>{n.style.animation='none';void n.getBoundingClientRect();n.style.animation=''});
 });
 $('#again').addEventListener('click',()=>{
@@ -839,6 +911,10 @@ $('#again').addEventListener('click',()=>{
 
 /* ---------- boot ---------- */
 layout();render();
+try{ // the phone may reload the page while WhatsApp is open: go back to step 2
+  const o=JSON.parse(sessionStorage.getItem('ord'));
+  if(o&&Date.now()-o.at<6e5){ORD=o;showPlaced(2);$('#ov').classList.add('on')}
+}catch(e){}
 addEventListener('resize',()=>{layout();render()});
 document.fonts&&document.fonts.ready.then(layout);
 }
