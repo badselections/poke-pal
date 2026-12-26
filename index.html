@@ -281,6 +281,10 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #pin path{fill:var(--coral);stroke:#a8392f;stroke-width:2}
 #pin circle{fill:#fff}
 #pin.up{transform:translateY(-8px)}
+#mapWait{position:absolute;inset:0;z-index:1001;display:none;place-content:center;justify-items:center;gap:10px;background:#e6ebe6;font-weight:600;font-size:15px;color:var(--teal-d)}
+#mapWrap.wait #mapWait{display:grid}
+#mapWait span{width:26px;height:26px;border-radius:50%;border:3px solid var(--teal-l);border-top-color:var(--teal);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 #mapMsg{margin:7px 0 10px;font-size:14px;line-height:1.35;min-height:19px}
 #mapMsg.err{color:#a8392f;font-weight:600}
 #mapMsg.ok{color:var(--teal);font-weight:600}
@@ -371,7 +375,7 @@ body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier
       <div class="delOnly">
         <div class="lh"><span>Deliver to</span><button type="button" id="gps">Use my location</button></div>
         <div id="mapWrap"><div id="map"></div>
-          <svg id="pin" viewBox="0 0 40 52"><path d="M20 50C20 50 37 31 37 19A17 17 0 1 0 3 19C3 31 20 50 20 50Z"/><circle cx="20" cy="19" r="6.5"/></svg></div>
+          <svg id="pin" viewBox="0 0 40 52"><path d="M20 50C20 50 37 31 37 19A17 17 0 1 0 3 19C3 31 20 50 20 50Z"/><circle cx="20" cy="19" r="6.5"/></svg><div id="mapWait"><span></span>Finding your location…</div></div>
         <p id="mapMsg" role="status"></p>
         <label>District, building, apartment<input id="addr" dir="auto" autocomplete="street-address"></label>
       </div>
@@ -854,7 +858,7 @@ $('#chk').addEventListener('click',()=>{
 /* ---------- delivery location ----------
    The pin is fixed in the middle of the map, so the location is always the map centre.
    It only counts once the map is close enough to point at a building. */
-const START={c:[24.2,45.1],z:5}, NEAR=15; // START: first view of the map (Saudi Arabia); set it to the restaurant's city
+const START={c:[28.4328,45.9708],z:12}, NEAR=15; // START: first view of the map = Hafar Al-Batin, the restaurant's city
 let map=null,mapFail=false,pinAt=null,accC=null;
 const msg=(t,c='')=>{const m=$('#mapMsg');m.textContent=t;m.className=c};
 const hasLink=()=>/https?:\/\//.test($('#addr').value);
@@ -872,8 +876,9 @@ function readPin(){
   msg('Move the map until the pin is on your door.','ok');
 }
 async function openMap(){
+  if(!pinAt)locate(); // ask for the location right away
   if(map)return setTimeout(()=>map.invalidateSize(),550);
-  try{await loadLeaflet()}catch(e){mapFail=true;$('#mapWrap').style.display='none';return msg('The map did not load. Write your address, or paste your location link.')}
+  try{await loadLeaflet()}catch(e){mapFail=true;$('#mapWrap').style.display='none';mapDone();return msg('The map did not load. Write your address, or paste your location link.')}
   if(map)return;
   map=L.map('map',{zoomControl:false,scrollWheelZoom:'center',touchZoom:'center',doubleClickZoom:false}).setView(START.c,START.z);
   map.attributionControl.setPrefix(false);
@@ -881,24 +886,31 @@ async function openMap(){
   map.on('movestart',()=>$('#pin').classList.add('up'));
   map.on('moveend',()=>{$('#pin').classList.remove('up');readPin()});
   map.on('click',e=>map.setView(e.latlng,map.getZoom()<NEAR?Math.min(map.getZoom()+4,16):map.getZoom()));
-  readPin();
+  readPin();mapDone();
   setTimeout(()=>map.invalidateSize(),550); // the card springs in for .5s
 }
-$('#gps').addEventListener('click',()=>{
-  const b=$('#gps'),off=t=>{b.disabled=false;b.textContent='Use my location';if(t)msg(t,'err')};
-  if(!navigator.geolocation)return off('Location is not available here. Find your place on the map.');
-  b.disabled=true;b.textContent='Finding you…';
-  navigator.geolocation.getCurrentPosition(p=>{
-    off();
+let mapDone;const mapReady=new Promise(ok=>mapDone=ok); // the location can arrive before the map has loaded
+let finding=false;
+function locate(){
+  if(finding)return;
+  const b=$('#gps'),w=$('#mapWrap');
+  const end=async()=>{await mapReady;finding=false;b.disabled=false;w.classList.remove('wait')};
+  const fail=async t=>{await end();msg(t,'err')};
+  finding=true;b.disabled=true;w.classList.add('wait');
+  if(!navigator.geolocation)return fail('Location is not available here. Find your place on the map.');
+  navigator.geolocation.getCurrentPosition(async p=>{
+    await end();
     const at=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;
     if(!map){pinAt=at.map(v=>+v.toFixed(5));return msg('Location added.','ok')}
     if(accC)accC.remove();
     accC=L.circle(at,{radius:acc,color:'#0d6a6e',weight:1,fillOpacity:.1,interactive:false}).addTo(map);
-    map.setView(at,17,{animate:false});readPin();
+    map.invalidateSize();map.setView(at,17,{animate:false});readPin();
     if(acc>80)msg('This is approximate. Move the map until the pin is on your door.','err');
-  },e=>off(e.code===1?'Location is turned off. Find your place on the map.':'Could not find you. Find your place on the map.'),
+  },e=>fail(e.code===1?'Location is turned off. Tap the map to zoom in to your place.':'Could not find you. Tap the map to zoom in to your place.'),
   {enableHighAccuracy:true,timeout:12000,maximumAge:0});
-});
+}
+$('#gps').addEventListener('click',locate);
+$('#mapWait').addEventListener('click',e=>{e.stopPropagation();$('#mapWrap').classList.remove('wait')}); // tap to skip waiting
 
 /* ---------- WhatsApp order ---------- */
 const WA='966558138817'; // number that receives the orders (international format, no +)
