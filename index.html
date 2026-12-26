@@ -262,6 +262,28 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 #f2[data-step="1"] #waA i,#f2[data-step="2"] #shr i{background:#fff;color:var(--teal-d)}
 #f2 .go:disabled{opacity:.55}
 #again{margin-top:8px;padding:8px;font:500 16px Fredoka;color:var(--ink);text-decoration:underline}
+.card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.card.pick .delOnly,.card.del .pickOnly{display:none}
+.card.del{rotate:0deg;padding:22px 24px 20px}
+.card.del h2{font-size:28px;margin-bottom:12px}
+.card .ct{font-size:16px}
+.card.del .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card.del .two>*{min-width:0}
+.card.del .ct{margin:10px 0 12px}
+.lh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;margin-bottom:7px}
+#gps{background:var(--teal);color:#fff;font:600 15px Fredoka;padding:9px 16px;border-radius:20px}
+#gps:disabled{opacity:.6}
+#mapWrap{position:relative;height:clamp(150px,27vh,230px);border-radius:12px;overflow:hidden;background:#e6ebe6;isolation:isolate}
+#map{position:absolute;inset:0;font-family:Fredoka,system-ui,sans-serif}
+#mapWrap,#mapWrap *{cursor:grab}
+/* the pin stays in the middle; the map moves under it */
+#pin{position:absolute;left:50%;top:50%;width:34px;height:44px;translate:-50% -100%;z-index:1000;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));transition:transform .2s var(--spring)}
+#pin path{fill:var(--coral);stroke:#a8392f;stroke-width:2}
+#pin circle{fill:#fff}
+#pin.up{transform:translateY(-8px)}
+#mapMsg{margin:7px 0 10px;font-size:14px;line-height:1.35;min-height:19px}
+#mapMsg.err{color:#a8392f;font-weight:600}
+#mapMsg.ok{color:var(--teal);font-weight:600}
 #f2{text-align:center}
 #f2 svg{width:96px;height:96px;margin:6px auto 14px;display:block}
 #f2 circle{fill:var(--teal);transform-origin:center;animation:pop .5s var(--spring)}
@@ -341,9 +363,18 @@ body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier
   <form class="card" id="cform">
     <div id="f1">
       <h2>Good food.<br>Coming your way.</h2>
-      <label>Your name<input id="nm" autocomplete="name" required></label>
-      <label>Phone<input id="ph" type="tel" inputmode="tel" autocomplete="tel" required></label>
-      <label><span id="locL">Pick up at</span><select id="loc"></select></label>
+      <div class="two">
+        <label>Your name<input id="nm" dir="auto" autocomplete="name" required></label>
+        <label>Phone<input id="ph" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      </div>
+      <label class="pickOnly">Pick up at<select id="loc"></select></label>
+      <div class="delOnly">
+        <div class="lh"><span>Deliver to</span><button type="button" id="gps">Use my location</button></div>
+        <div id="mapWrap"><div id="map"></div>
+          <svg id="pin" viewBox="0 0 40 52"><path d="M20 50C20 50 37 31 37 19A17 17 0 1 0 3 19C3 31 20 50 20 50Z"/><circle cx="20" cy="19" r="6.5"/></svg></div>
+        <p id="mapMsg" role="status"></p>
+        <label>District, building, apartment<input id="addr" dir="auto" autocomplete="street-address"></label>
+      </div>
       <div class="ct"><span>Total</span><b id="ctot">0 SAR</b></div>
       <button class="go" type="submit">Place my order ↗</button>
     </div>
@@ -779,7 +810,7 @@ function loop(){
   if(glove.dataset.s!==s)glove.dataset.s=s;
   const[hx,hy]=HOT[s];
   glove.style.transform=`translate(${gx-hx}px,${gy-hy}px)`;
-  glove.style.opacity=P.touch&&!P.down&&!H0?0:1;
+  glove.style.opacity=(P.touch&&!P.down&&!H0)||(gloveTarget&&gloveTarget.closest&&gloveTarget.closest('#mapWrap'))?0:1;
   $('#held').style.transform=`translate(${a.x}px,${a.y}px)`;
   requestAnimationFrame(loop);
 }
@@ -809,14 +840,66 @@ $('#back').addEventListener('click',()=>{save();st.topped=false;st.receipt=false
 $$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;render()}));
 
 /* ---------- checkout ---------- */
-const LOC={pick:['Poke Pal — Harbor Street','Poke Pal — Market Square'],del:['Home — 12 Palm Avenue','Work — 48 Bay Road']};
+const LOC=['Poke Pal — Harbor Street','Poke Pal — Market Square']; // pick-up branches
 $('#chk').addEventListener('click',()=>{
-  $('#locL').textContent=mode==='pick'?'Pick up at':'Deliver to';
-  $('#loc').innerHTML=LOC[mode].map(o=>`<option>${o}</option>`).join('');
+  const del=mode==='del',card=$('#cform');
+  card.classList.toggle('del',del);card.classList.toggle('pick',!del);
+  $('#addr').required=del;
+  $('#loc').innerHTML=LOC.map(o=>`<option>${o}</option>`).join('');
   $('#ctot').textContent=money(total());
   $('#f1').hidden=false;$('#f2').hidden=true;
   $('#ov').classList.add('on');
+  if(del)openMap();
 });
+/* ---------- delivery location ----------
+   The pin is fixed in the middle of the map, so the location is always the map centre.
+   It only counts once the map is close enough to point at a building. */
+const START={c:[24.2,45.1],z:5}, NEAR=15; // START: first view of the map (Saudi Arabia); set it to the restaurant's city
+let map=null,mapFail=false,pinAt=null,accC=null;
+const msg=(t,c='')=>{const m=$('#mapMsg');m.textContent=t;m.className=c};
+const hasLink=()=>/https?:\/\//.test($('#addr').value);
+const mapsUrl=()=>`https://www.google.com/maps?q=${pinAt[0]},${pinAt[1]}`;
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  return new Promise((ok,no)=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href='assets/leaflet.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='assets/leaflet.js';j.onload=ok;j.onerror=no;document.head.appendChild(j);
+  });
+}
+function readPin(){
+  if(map.getZoom()<NEAR){pinAt=null;return msg('Use your location, or tap the map to zoom in to your place.')}
+  const c=map.getCenter().wrap();pinAt=[+c.lat.toFixed(5),+c.lng.toFixed(5)];
+  msg('Move the map until the pin is on your door.','ok');
+}
+async function openMap(){
+  if(map)return setTimeout(()=>map.invalidateSize(),550);
+  try{await loadLeaflet()}catch(e){mapFail=true;$('#mapWrap').style.display='none';return msg('The map did not load. Write your address, or paste your location link.')}
+  if(map)return;
+  map=L.map('map',{zoomControl:false,scrollWheelZoom:'center',touchZoom:'center',doubleClickZoom:false}).setView(START.c,START.z);
+  map.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  map.on('movestart',()=>$('#pin').classList.add('up'));
+  map.on('moveend',()=>{$('#pin').classList.remove('up');readPin()});
+  map.on('click',e=>map.setView(e.latlng,map.getZoom()<NEAR?Math.min(map.getZoom()+4,16):map.getZoom()));
+  readPin();
+  setTimeout(()=>map.invalidateSize(),550); // the card springs in for .5s
+}
+$('#gps').addEventListener('click',()=>{
+  const b=$('#gps'),off=t=>{b.disabled=false;b.textContent='Use my location';if(t)msg(t,'err')};
+  if(!navigator.geolocation)return off('Location is not available here. Find your place on the map.');
+  b.disabled=true;b.textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    off();
+    const at=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;
+    if(!map){pinAt=at.map(v=>+v.toFixed(5));return msg('Location added.','ok')}
+    if(accC)accC.remove();
+    accC=L.circle(at,{radius:acc,color:'#0d6a6e',weight:1,fillOpacity:.1,interactive:false}).addTo(map);
+    map.setView(at,17,{animate:false});readPin();
+    if(acc>80)msg('This is approximate. Move the map until the pin is on your door.','err');
+  },e=>off(e.code===1?'Location is turned off. Find your place on the map.':'Could not find you. Find your place on the map.'),
+  {enableHighAccuracy:true,timeout:12000,maximumAge:0});
+});
+
 /* ---------- WhatsApp order ---------- */
 const WA='966558138817'; // number that receives the orders (international format, no +)
 const AR={rice:'رز سوشي',salmon:'سلمون مشوي',biryani:'دجاج برياني',masala:'دجاج مسالا',edamame:'إدامامي',cucumber:'خيار',mango:'مانجو',seaweed:'سلطة أعشاب بحرية',
@@ -831,16 +914,24 @@ function orderText(no){
   if(st.side)L.push(`• طبق جانبي، ${AR[st.side]}: ${sar(sideBy(st.side).p)}`);
   if(mode==='del')L.push(`• التوصيل: ${sar(DELIVERY)}`);
   L.push('',`*الإجمالي: ${sar(total())}*`,'',`الاسم: ${$('#nm').value.trim()}`,`الجوال: ${$('#ph').value.trim()}`,
-    `${mode==='del'?'التوصيل إلى':'الاستلام من'}: ${$('#loc').value}`);
+    mode==='del'?`التوصيل إلى: ${$('#addr').value.trim()}`:`الاستلام من: ${$('#loc').value}`);
+  if(mode==='del'&&pinAt)L.push(`الموقع: ${mapsUrl()}`);
   return L.join('\n');
 }
 /* ---------- receipt image (drawn on a canvas, shared as a file) ---------- */
 let ORD=null,rcptFile=null; // ORD: last placed order, kept so step 2 survives leaving for WhatsApp
 const logoIm=new Image();logoIm.src='assets/fitline-logo.png';
+function wrapText(x,s,max){
+  const out=[''];
+  for(const w of s.split(/\s+/)){const t=out[out.length-1],n=t?t+' '+w:w;if(!t||x.measureText(n).width<=max)out[out.length-1]=n;else out.push(w)}
+  return out.slice(0,5);
+}
 async function receiptImage(o){
   await Promise.all([logoIm.decode().catch(()=>{}),...['700 40px "Courier Prime"','400 40px "Courier Prime"','400 40px "Lilita One"'].map(f=>document.fonts.load(f).catch(()=>{}))]);
   const W=1080,M=60,PX=70,LH=58,rows=o.lines.length+(o.del?1:0);
-  const H=M+70+150+60+50+ 40+3*LH+30 +40+rows*LH+30 +110+ 90+M;
+  const mx=document.createElement('canvas').getContext('2d');mx.font='700 36px "Courier Prime",monospace';
+  const addr=wrapText(mx,o.loc,W-2*(M+PX)-290);
+  const H=M+70+150+60+50+ 40+(2+addr.length+(o.pin?1:0))*LH+30 +40+rows*LH+30 +110+ 90+M;
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d'),L=M+PX,R=W-M-PX,teal='#0d6a6e',ink='#0f3b3e';
   x.fillStyle='#d5efec';x.fillRect(0,0,W,H);
@@ -853,7 +944,7 @@ async function receiptImage(o){
   let y=M+70;
   if(logoIm.naturalWidth){const h=130,w=h*logoIm.naturalWidth/logoIm.naturalHeight;x.drawImage(logoIm,(W-w)/2,y,w,h)}
   y+=150;
-  const t=(s,px,py,f,al='left',col=ink)=>{x.font=f;x.textAlign=al;x.fillStyle=col;x.direction='ltr';x.fillText(s,px,py)};
+  const t=(s,px,py,f,al='left',col=ink)=>{x.font=f;x.textAlign=al;x.fillStyle=col;x.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';x.fillText(s,px,py)};
   const fitT=(s,max)=>{while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';return s};
   const F='400 36px "Courier Prime",monospace',B='700 36px "Courier Prime",monospace';
   const rule=()=>{x.strokeStyle='rgba(15,59,62,.35)';x.lineWidth=4;x.setLineDash([12,10]);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.setLineDash([])};
@@ -861,7 +952,7 @@ async function receiptImage(o){
   y+=50;t(o.date,W/2,y,'400 30px "Courier Prime",monospace','center');
   y+=34;rule();y+=16;
   const row=(a,b,f=F)=>{y+=LH;t(a,L,y-10,f);const aw=x.measureText(a).width;x.font=f;t(fitT(b,R-L-aw-30),R,y-10,f,'right')};
-  row('Name',o.name,B);row('Phone',o.phone,B);row(o.del?'Deliver to':'Pick up at',o.loc,B);
+  row('Name',o.name,B);row('Phone',o.phone,B);addr.forEach((a,i)=>row(i?'':o.del?'Deliver to':'Pick up at',a,B));if(o.pin)row('Location',o.pin);
   y+=20;rule();y+=16;
   o.lines.forEach(l=>row(l[0],l[1]));
   if(o.del)row('Delivery',money(DELIVERY));
@@ -898,9 +989,12 @@ function closeOv(){$('#ov').classList.remove('on');ORD=null;keepOrd()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 $('#cform').addEventListener('submit',e=>{
   e.preventDefault();
+  if(mode==='del'&&!pinAt&&!mapFail&&!hasLink()){
+    msg('Set your location on the map first.','err');$('#mapWrap').scrollIntoView({block:'center',behavior:'smooth'});return;
+  }
   const no='PP-'+String(Date.now()).slice(-5);
   ORD={no,at:Date.now(),url:`https://wa.me/${WA}?text=${encodeURIComponent(orderText(no))}`,lines:orderLines(),total:total(),del:mode==='del',
-    name:$('#nm').value.trim(),phone:$('#ph').value.trim(),loc:$('#loc').value,
+    name:$('#nm').value.trim(),phone:$('#ph').value.trim(),loc:mode==='del'?$('#addr').value.trim().replace(/https?:\/\/\S+/g,'').trim()||'Link in the chat':$('#loc').value,pin:mode==='del'&&pinAt?pinAt.join(', '):'',
     date:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
   keepOrd();showPlaced(1);openWA();
   const f=$('#f2');f.querySelectorAll('circle,path').forEach(n=>{n.style.animation='none';void n.getBoundingClientRect();n.style.animation=''});
