@@ -254,6 +254,8 @@ body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(
 .card .ct b{font:700 26px "Courier Prime"}
 .card .go{display:block;width:100%;background:var(--coral);color:#fff;font:600 18px Fredoka;padding:14px;border-radius:30px;transition:.2s}
 .card .go:hover{background:var(--coral-d)}
+.card a.go{box-sizing:border-box;text-decoration:none;background:var(--teal);margin-bottom:10px}
+.card a.go:hover{background:var(--teal-d)}
 #f2{text-align:center}
 #f2 svg{width:96px;height:96px;margin:6px auto 14px;display:block}
 #f2 circle{fill:var(--teal);transform-origin:center;animation:pop .5s var(--spring)}
@@ -333,16 +335,17 @@ body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier
   <form class="card" id="cform">
     <div id="f1">
       <h2>Good food.<br>Coming your way.</h2>
-      <label>Your name<input id="nm" autocomplete="name"></label>
-      <label>Phone<input id="ph" inputmode="tel" autocomplete="tel"></label>
+      <label>Your name<input id="nm" autocomplete="name" required></label>
+      <label>Phone<input id="ph" type="tel" inputmode="tel" autocomplete="tel" required></label>
       <label><span id="locL">Pick up at</span><select id="loc"></select></label>
       <div class="ct"><span>Total</span><b id="ctot">0 SAR</b></div>
       <button class="go" type="submit">Place my order ↗</button>
     </div>
     <div id="f2" hidden>
       <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M29 49l13 13 26-27"/></svg>
-      <h2>Order #PP-2481</h2>
-      <p>Your bowl is on its way.</p>
+      <h2>Order #<span id="ono"></span></h2>
+      <p>Tap send in WhatsApp to confirm your order.</p>
+      <a class="go" id="waA" target="_blank" rel="noopener">Open WhatsApp ↗</a>
       <button class="go" type="button" id="again">Build another bowl</button>
     </div>
   </form>
@@ -803,11 +806,31 @@ $('#chk').addEventListener('click',()=>{
   $('#f1').hidden=false;$('#f2').hidden=true;
   $('#ov').classList.add('on');
 });
+/* ---------- WhatsApp order ---------- */
+const WA='966558138817'; // number that receives the orders (international format, no +)
+const AR={rice:'رز سوشي',salmon:'سلمون مشوي',biryani:'دجاج برياني',masala:'دجاج مسالا',edamame:'إدامامي',cucumber:'خيار',mango:'مانجو',seaweed:'سلطة أعشاب بحرية',
+  shoyu:'شويو',mayo:'سبايسي مايو',ponzu:'بونزو',miso:'شوربة ميسو',gyoza:'قيوزا',crackers:'مقرمشات الروبيان'};
+function orderText(no){
+  const sar=v=>Math.round(v)+' ريال',L=[`*طلب جديد من FitLine*`,`رقم الطلب: ${no}`,''];
+  const row=(k,c)=>{const g=ingBy(k);L.push(`• ${AR[k]}${g.unit?` ${c*g.unit} جم`:c>1?` ×${c}`:''}: ${sar(c*g.p)}`)};
+  row('rice',st.rice);
+  ING.forEach(g=>{const c=st.piles.filter(p=>p.k===g.k).length;if(c)row(g.k,c)});
+  const sc=[...new Set(st.strokes.map(s=>s.k))];
+  if(sc.length)L.push(`• الصوص: ${sc.map(k=>AR[k]).join('، ')} (مجاني)`);
+  if(st.side)L.push(`• طبق جانبي، ${AR[st.side]}: ${sar(sideBy(st.side).p)}`);
+  if(mode==='del')L.push(`• التوصيل: ${sar(DELIVERY)}`);
+  L.push('',`*الإجمالي: ${sar(total())}*`,'',`الاسم: ${$('#nm').value.trim()}`,`الجوال: ${$('#ph').value.trim()}`,
+    `${mode==='del'?'التوصيل إلى':'الاستلام من'}: ${$('#loc').value}`);
+  return L.join('\n');
+}
 function closeOv(){$('#ov').classList.remove('on')}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 $('#cform').addEventListener('submit',e=>{
   e.preventDefault();
+  const no='PP-'+String(Date.now()).slice(-5),url=`https://wa.me/${WA}?text=${encodeURIComponent(orderText(no))}`;
+  $('#ono').textContent=no;$('#waA').href=url;
   $('#f1').hidden=true;$('#f2').hidden=false;
+  window.open(url,'_blank'); // if the browser blocks it, the "Open WhatsApp" button does the same
   const f=$('#f2');f.querySelectorAll('circle,path').forEach(n=>{n.style.animation='none';void n.getBoundingClientRect();n.style.animation=''});
 });
 $('#again').addEventListener('click',()=>{
